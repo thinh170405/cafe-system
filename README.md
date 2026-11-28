@@ -129,7 +129,7 @@ docker compose exec payment-service python -m pytest -q
 docker compose exec notification-service python -m pytest -q
 python -m pip install -r tests/e2e/requirements.txt
 python -m pytest -q tests/e2e
-python -m pip install ruff
+python -m pip install ruff==0.15.12
 ruff check .
 ruff format --check .
 ```
