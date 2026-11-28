@@ -1,0 +1,243 @@
+.admin-page {
+  max-width: 1100px;
+}
+.admin-gallery > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.admin-gallery button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 7px;
+  padding: 3px;
+  color: var(--green);
+  font-size: 11px;
+}
+.admin-gallery button[aria-pressed='true'] {
+  outline: 2px solid var(--green);
+}
+.admin-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.admin-head {
+  align-items: center;
+}
+.admin-tools,
+.admin-row,
+.admin-row-actions,
+.admin-actions,
+.admin-subhead,
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-tools {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.admin-tools > select,
+.admin-tools > .admin-field {
+  width: auto;
+  max-width: 100%;
+}
+.admin-tools > .admin-field {
+  min-width: 180px;
+  margin: 0;
+}
+.admin-search {
+  flex: 1;
+  min-width: min(100%, 190px);
+}
+.admin-row {
+  padding: 12px 2px;
+  border-top: 1px solid var(--line);
+}
+.admin-row .admin-photo {
+  width: 56px;
+  height: 50px;
+  border-radius: 8px;
+  flex: none;
+}
+.admin-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-name small {
+  display: block;
+  margin-top: 3px;
+}
+.admin-row-actions {
+  gap: 2px;
+}
+.admin-toggle {
+  border: 0;
+  background: transparent;
+  padding: 5px 0;
+}
+.admin-on {
+  background: var(--pale);
+  color: var(--green);
+}
+.admin-off {
+  background: #f5e8dc;
+  color: #83522c;
+}
+.admin-feedback {
+  color: var(--green);
+  font-size: 13px;
+}
+.admin-feedback:not(:empty) {
+  margin: 12px 0;
+}
+.admin-subhead {
+  justify-content: space-between;
+  margin: 15px 0 8px;
+}
+.admin-subhead h3 {
+  margin: 0;
+}
+.admin-pair,
+.admin-option,
+.admin-recipe-line {
+  display: grid;
+  align-items: end;
+  gap: 10px;
+}
+.admin-pair {
+  grid-template-columns: 1fr 1fr;
+}
+.admin-option {
+  grid-template-columns: minmax(75px, 0.75fr) 1.1fr 1fr 30px;
+  margin-bottom: 8px;
+}
+.admin-recipe-line {
+  grid-template-columns: minmax(110px, 1.45fr) 1fr 30px;
+  margin-bottom: 8px;
+}
+.admin-form > fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 9px 0;
+  color: var(--muted);
+}
+.admin-field > input,
+.admin-field > select,
+.admin-field > textarea {
+  font-weight: 400;
+  color: #23352a;
+}
+.admin-form .admin-check {
+  margin: 13px 0;
+  color: var(--green);
+}
+.admin-form input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+.admin-option .icon,
+.admin-recipe-line .icon {
+  margin-bottom: 11px;
+}
+.admin-actions {
+  justify-content: flex-end;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.small-btn {
+  padding: 6px 10px;
+  min-height: 33px;
+  font-size: 12px;
+}
+.admin-sidebar {
+  overflow-y: auto;
+}
+@media (max-width: 850px) {
+  .admin-sidebar {
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-sidebar nav {
+    order: 3;
+    flex-basis: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    justify-content: flex-start;
+    gap: 3px;
+  }
+  .admin-sidebar nav button {
+    width: auto;
+    white-space: nowrap;
+    flex: 1 0 auto;
+  }
+  .admin-sidebar .logout {
+    margin-left: auto;
+  }
+  .admin-sidebar + .workbody {
+    min-width: 0;
+  }
+}
+@media (max-width: 650px) {
+  .admin-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .admin-sidebar nav button {
+    justify-content: center;
+    padding-inline: 4px;
+    white-space: normal;
+  }
+}
+@media (max-width: 600px) {
+  .admin-row {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .admin-row .admin-photo {
+    width: 40px;
+    height: 40px;
+  }
+  .admin-name {
+    min-width: 92px;
+  }
+  .admin-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .admin-option {
+    grid-template-columns: minmax(60px, 0.75fr) 1fr 1fr 24px;
+    gap: 4px;
+  }
+  .admin-field input,
+  .admin-field select {
+    min-width: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .admin-pair,
+  .admin-recipe-line {
+    gap: 6px;
+  }
+  .admin-row .icon {
+    width: 31px;
+  }
+}

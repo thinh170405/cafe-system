@@ -1,0 +1,44 @@
+# File discovery keeps benchmark containers invisible to the demo's Docker provider.
+http:
+  routers:
+    login:
+      rule: Path(`/api/auth/login`)
+      service: auth
+      middlewares: [strip]
+    users:
+      rule: Path(`/api/users`)
+      service: auth
+      middlewares: [authn, strip]
+    menu:
+      rule: PathPrefix(`/api/menu/`)
+      service: menu
+      middlewares: [authn, strip]
+    orders:
+      rule: Path(`/api/tables`) || PathPrefix(`/api/orders`)
+      service: order
+      middlewares: [authn, strip]
+    inventory:
+      rule: PathPrefix(`/api/inventory/`)
+      service: inventory
+      middlewares: [authn, strip]
+  middlewares:
+    strip:
+      stripPrefix:
+        prefixes: [/api]
+    authn:
+      forwardAuth:
+        address: http://auth-service:8000/auth/verify
+        authResponseHeaders: [X-User-Id, X-User-Role, X-Correlation-Id]
+  services:
+    auth:
+      loadBalancer:
+        servers: [{url: "http://auth-service:8000"}]
+    menu:
+      loadBalancer:
+        servers: [{url: "http://menu-service:8000"}]
+    order:
+      loadBalancer:
+        servers: [{url: "http://order-service:8000"}]
+    inventory:
+      loadBalancer:
+        servers: [{url: "http://inventory-service:8000"}]

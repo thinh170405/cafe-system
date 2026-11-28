@@ -1,0 +1,5 @@
+http:
+  middlewares:
+    strip-api:
+      stripPrefix:
+        prefixes: [/api]

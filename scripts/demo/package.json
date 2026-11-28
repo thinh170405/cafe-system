@@ -1,0 +1,15 @@
+{
+  "name": "nep-cafe-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node windows.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

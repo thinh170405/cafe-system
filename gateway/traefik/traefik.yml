@@ -1,0 +1,11 @@
+api:
+  insecure: true
+ping: {}
+entryPoints:
+  web:
+    address: ":80"
+providers:
+  docker:
+    exposedByDefault: false
+  file:
+    filename: /etc/traefik/dynamic.yml

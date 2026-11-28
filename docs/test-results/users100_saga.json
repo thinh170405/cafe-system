@@ -1,0 +1,15 @@
+{
+  "run_id": "locust-4fe033657f3346a1a34b91e44915da15",
+  "ended": "2026-11-27T12:51:37.449101+00:00",
+  "seconds": 75.88,
+  "peak_users": 100,
+  "requests": 2255,
+  "http_failures": 0,
+  "requests_per_second": 29.72,
+  "p95_ms": 6600,
+  "client_orders": {
+    "accepted": 202,
+    "CONFIRMED": 67,
+    "poll_deadline": 38
+  }
+}

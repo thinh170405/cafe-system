@@ -1,0 +1,37 @@
+# Start only the gateway, databases, broker and application services listed in README.
+name: cafe-load
+networks:
+  default:
+    name: cafe-load-net
+services:
+  gateway:
+    ports: !override ["127.0.0.1:18080:80"]
+    volumes: !override ["./tests/load/gateway.yml:/etc/traefik/routes.yml:ro"]
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.file.filename=/etc/traefik/routes.yml
+      - --ping=true
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  auth-service:
+    image: cafe-system-auth-service
+    labels: !override {traefik.enable: "false"}
+  menu-service:
+    image: cafe-system-menu-service
+    labels: !override {traefik.enable: "false"}
+  order-service:
+    image: cafe-system-order-service
+    labels: !override {traefik.enable: "false"}
+  inventory-service:
+    image: cafe-system-inventory-service
+    labels: !override {traefik.enable: "false"}
+  payment-service:
+    image: cafe-system-payment-service
+    labels: !override {traefik.enable: "false"}
+  notification-service:
+    image: cafe-system-notification-service
+    labels: !override {traefik.enable: "false"}

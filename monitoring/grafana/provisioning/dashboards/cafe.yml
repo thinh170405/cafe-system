@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Cafe
+    type: file
+    folder: Cafe
+    options:
+      path: /var/lib/grafana/dashboards

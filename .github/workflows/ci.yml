@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff -r tests/e2e/requirements.txt -r tests/load/requirements.txt
+      - run: ruff check . && ruff format --check .
+      - run: python -m locust -f tests/load/locustfile.py --list
+      - run: cp .env.example .env
+      - run: docker compose up --build -d --wait
+      - run: docker compose exec -T auth-service python -m pytest -q
+      - run: docker compose exec -T menu-service python -m pytest -q
+      - run: docker compose exec -T order-service python -m pytest -q
+      - run: docker compose exec -T inventory-service python -m pytest -q
+      - run: docker compose exec -T payment-service python -m pytest -q
+      - run: docker compose exec -T notification-service python -m pytest -q
+      - run: python -m pytest -q tests/e2e
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: always()
+        run: docker compose down

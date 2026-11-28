@@ -1,0 +1,333 @@
+name: cafe-system
+services:
+  frontend:
+    build: ./frontend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/index.html"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.frontend.loadbalancer.server.port: '8080'
+      traefik.http.routers.frontend.entrypoints: web
+      traefik.http.routers.frontend.rule: Path(`/`) || Path(`/pos`) || Path(`/bar`) || PathPrefix(`/assets/`) || Path(`/cup.svg`) || Path(`/coffeehouse.jpg`)
+      traefik.http.routers.frontend.priority: '1'
+  gateway:
+    image: traefik:v3.6.1
+    ports:
+    - 80:80
+    - 127.0.0.1:8080:8080
+    healthcheck:
+      test:
+      - CMD
+      - traefik
+      - healthcheck
+      - --ping
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - ./gateway/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+    - ./gateway/traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+  postgres:
+    image: postgres:16-alpine
+    ports:
+    - 127.0.0.1:5432:5432
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d menu_db
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    - ./infra/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  redis:
+    image: redis:7-alpine
+    ports:
+    - 127.0.0.1:6379:6379
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+    - 127.0.0.1:5672:5672
+    - 127.0.0.1:15672:15672
+    healthcheck:
+      test:
+      - CMD
+      - su-exec
+      - rabbitmq
+      - rabbitmq-diagnostics
+      - -q
+      - check_port_connectivity
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+  auth-service:
+    build: ./services/auth-service
+    env_file: .env
+    environment:
+      SERVICE_NAME: auth-service
+      DATABASE_NAME: auth_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready',
+        timeout=4)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.auth.loadbalancer.server.port: '8000'
+      traefik.http.middlewares.jwt-auth.forwardauth.address: http://auth-service:8000/auth/verify
+      traefik.http.middlewares.jwt-auth.forwardauth.authResponseHeaders: X-User-Id,X-User-Role,X-Correlation-Id
+      traefik.http.middlewares.jwt-auth.forwardauth.authRequestHeaders: Authorization,X-Correlation-Id
+      traefik.http.routers.auth-public.rule: Path(`/api/auth/login`) || Path(`/api/auth/refresh`)
+      traefik.http.routers.auth-public.service: auth
+      traefik.http.routers.auth-public.entrypoints: web
+      traefik.http.routers.auth-public.middlewares: strip-api@file
+      traefik.http.routers.auth-protected.rule: Path(`/api/auth/me`) || Path(`/api/users`)
+        || PathPrefix(`/api/users/`)
+      traefik.http.routers.auth-protected.service: auth
+      traefik.http.routers.auth-protected.entrypoints: web
+      traefik.http.routers.auth-protected.middlewares: jwt-auth@docker,strip-api@file
+      traefik.http.routers.health.rule: Path(`/health`)
+      traefik.http.routers.health.service: auth
+      traefik.http.routers.health.entrypoints: web
+  menu-service:
+    build: ./services/menu-service
+    env_file: .env
+    environment:
+      SERVICE_NAME: menu-service
+      DATABASE_NAME: menu_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready',
+        timeout=4)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.menu.loadbalancer.server.port: '8000'
+      traefik.http.routers.menu.rule: Path(`/api/menu`) || PathPrefix(`/api/menu/`)
+      traefik.http.routers.menu.service: menu
+      traefik.http.routers.menu.entrypoints: web
+      traefik.http.routers.menu.middlewares: jwt-auth@docker,strip-api@file
+  prometheus:
+    image: prom/prometheus
+    ports:
+    - 127.0.0.1:9090:9090
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO
+      - /dev/null
+      - http://localhost:9090/-/ready
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+    - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  grafana:
+    image: grafana/grafana
+    ports:
+    - 127.0.0.1:3000:3000
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO
+      - /dev/null
+      - http://localhost:3000/api/health
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+    - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+  order-service:
+    build: ./services/order-service
+    env_file: .env
+    environment:
+      SERVICE_NAME: order-service
+      DATABASE_NAME: order_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready',
+        timeout=4)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.order.loadbalancer.server.port: '8000'
+      traefik.http.routers.order.rule: Path(`/api/orders`) || PathPrefix(`/api/orders/`)
+        || Path(`/api/tables`) || PathPrefix(`/api/tables/`)
+      traefik.http.routers.order.service: order
+      traefik.http.routers.order.entrypoints: web
+      traefik.http.routers.order.middlewares: jwt-auth@docker,strip-api@file
+  inventory-service:
+    build: ./services/inventory-service
+    env_file: .env
+    environment:
+      SERVICE_NAME: inventory-service
+      DATABASE_NAME: inventory_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready',
+        timeout=4)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.inventory.loadbalancer.server.port: '8000'
+      traefik.http.routers.inventory.rule: Path(`/api/inventory`) || PathPrefix(`/api/inventory/`)
+      traefik.http.routers.inventory.service: inventory
+      traefik.http.routers.inventory.entrypoints: web
+      traefik.http.routers.inventory.middlewares: jwt-auth@docker,strip-api@file
+  payment-service:
+    build: ./services/payment-service
+    env_file:
+    - .env
+    - path: .env.vnpay
+      required: false
+    environment:
+      SERVICE_NAME: payment-service
+      DATABASE_NAME: payment_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready',
+        timeout=4)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.payment.loadbalancer.server.port: '8000'
+      traefik.http.routers.payment.rule: Path(`/api/payments`) || PathPrefix(`/api/payments/`)
+        || PathPrefix(`/api/invoices/`)
+      traefik.http.routers.payment.service: payment
+      traefik.http.routers.payment.entrypoints: web
+      traefik.http.routers.payment.middlewares: jwt-auth@docker,strip-api@file
+      traefik.http.routers.payment.priority: '10'
+      traefik.http.routers.payment-public.rule: (Method(`POST`) && PathRegexp(`^/api/payments/[0-9a-fA-F-]{36}/qr-callback$`)) || (Method(`GET`) && (Path(`/api/payments/vnpay/ipn`) || Path(`/api/payments/vnpay/return`)))
+      traefik.http.routers.payment-public.service: payment
+      traefik.http.routers.payment-public.entrypoints: web
+      traefik.http.routers.payment-public.middlewares: strip-api@file
+      traefik.http.routers.payment-public.priority: '20'
+  notification-service:
+    build: ./services/notification-service
+    env_file: .env
+    environment:
+      SERVICE_NAME: notification-service
+      AUTH_VERIFY_URL: ${AUTH_VERIFY_URL:-http://auth-service:8000/auth/verify}
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready',
+        timeout=4)
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.notification.loadbalancer.server.port: '8000'
+      traefik.http.routers.notification.rule: Path(`/api/notifications/recent`)
+      traefik.http.routers.notification.service: notification
+      traefik.http.routers.notification.entrypoints: web
+      traefik.http.routers.notification.middlewares: jwt-auth@docker,strip-api@file
+      traefik.http.routers.notification.priority: '10'
+      traefik.http.routers.notification-public.rule: Path(`/api/notifications/ws`)
+      traefik.http.routers.notification-public.service: notification
+      traefik.http.routers.notification-public.entrypoints: web
+      traefik.http.routers.notification-public.middlewares: strip-api@file
+      traefik.http.routers.notification-public.priority: '20'
+volumes:
+  pgdata: {}
+networks:
+  default:
+    name: cafe-net

@@ -1,0 +1,14 @@
+{
+  "run_id": "locust-498b9336bf2d496aadb092179fd9d8b3",
+  "ended": "2026-11-27T12:49:41.800483+00:00",
+  "seconds": 75.83,
+  "peak_users": 50,
+  "requests": 1523,
+  "http_failures": 1,
+  "requests_per_second": 20.08,
+  "p95_ms": 3600,
+  "client_orders": {
+    "accepted": 182,
+    "CONFIRMED": 135
+  }
+}

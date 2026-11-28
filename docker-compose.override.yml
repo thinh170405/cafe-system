@@ -1,0 +1,49 @@
+services:
+  auth-service:
+    ports:
+    - 127.0.0.1:8001:8000
+    volumes:
+    - ./services/auth-service/app:/service/app:ro
+    environment:
+      UVICORN_RELOAD: 'true'
+      WATCHFILES_FORCE_POLLING: 'true'
+  menu-service:
+    ports:
+    - 127.0.0.1:8002:8000
+    volumes:
+    - ./services/menu-service/app:/service/app:ro
+    environment:
+      UVICORN_RELOAD: 'true'
+      WATCHFILES_FORCE_POLLING: 'true'
+  order-service:
+    ports:
+    - 127.0.0.1:8003:8000
+    volumes:
+    - ./services/order-service/app:/service/app:ro
+    environment:
+      UVICORN_RELOAD: 'true'
+      WATCHFILES_FORCE_POLLING: 'true'
+  inventory-service:
+    ports:
+    - 127.0.0.1:8004:8000
+    volumes:
+    - ./services/inventory-service/app:/service/app:ro
+    environment:
+      UVICORN_RELOAD: 'true'
+      WATCHFILES_FORCE_POLLING: 'true'
+  payment-service:
+    ports:
+    - 127.0.0.1:8005:8000
+    volumes:
+    - ./services/payment-service/app:/service/app:ro
+    environment:
+      UVICORN_RELOAD: 'true'
+      WATCHFILES_FORCE_POLLING: 'true'
+  notification-service:
+    ports:
+    - 127.0.0.1:8006:8000
+    volumes:
+    - ./services/notification-service/app:/service/app:ro
+    environment:
+      UVICORN_RELOAD: 'true'
+      WATCHFILES_FORCE_POLLING: 'true'

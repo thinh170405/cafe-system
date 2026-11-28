@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: cafe
+    static_configs:
+      - targets: [auth-service:8000, menu-service:8000, order-service:8000, inventory-service:8000, payment-service:8000, notification-service:8000]
