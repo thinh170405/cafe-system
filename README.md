@@ -54,6 +54,14 @@ Compose chạy **13 container** gồm sáu service nghiệp vụ, frontend, Trae
 | [tests/](tests/), [.github/workflows/](.github/workflows/) | Kiểm thử qua gateway, kiểm thử tải Locust và CI |
 | [docs/](docs/), [templates/](templates/) | Báo cáo, sơ đồ, đặc tả, kết quả đo và template FastAPI |
 
+## Tự nhận xét
+
+Đồ án đáp ứng mục tiêu trình diễn một ca bán hàng tại bàn qua bốn vai trò. Điểm mạnh nhất là có thể kiểm chứng cách các dịch vụ phối hợp ngay trên giao diện: gọi món thiếu nguyên liệu thì đơn bị từ chối trước khi tới quầy pha chế, còn thông báo thanh toán gửi lại vẫn chỉ tạo một hóa đơn. Hai tình huống này giải thích được vai trò của Saga và idempotency bằng nghiệp vụ của quán. [Luồng đặt món](docs/sequence/order-inventory.md) · [Kiểm thử thanh toán](services/payment-service/tests/test_vnpay.py)
+
+Hạn chế rõ nhất là thời gian nhân viên phải chờ khi nhiều bàn cùng gọi món. Trong lượt thử 100 người dùng đồng thời, 205/205 đơn cuối cùng được kho xác nhận, nhưng p95 của yêu cầu tạo đơn là 11 giây và có 38 lượt phía khách chờ xác nhận quá 45 giây. Lượt thử 50 người dùng còn ghi nhận một phản hồi HTTP 502 chưa xác định được nguyên nhân. Mỗi mức tải mới được đo một lần trong 75 giây trên Docker Desktop. [Số liệu và điều kiện đo](docs/test-results.md)
+
+Ưu tiên cải tiến là đo riêng thời gian từ khi Order ghi đơn đến khi RabbitMQ nhận sự kiện, rồi đến khi Inventory xác nhận giữ kho. Chạy lại cùng kịch bản sau mỗi thay đổi sẽ cho biết bước nào khiến nhân viên phải chờ và việc sửa có thực sự rút ngắn thời gian đó hay không. Với thanh toán, bước nghiệm thu còn lại là hoàn tất một giao dịch đầu cuối bằng tài khoản VNPAY Sandbox của quán.
+
 ## Chạy thử từ bản clone mới
 
 Cần Git, Docker cùng Compose v2.24.4 trở lên và Python 3.12 để chạy script seed trên máy. Node.js chỉ cần khi phát triển frontend hoặc mở trình chiếu bốn cửa sổ. Các lệnh sau chạy từ thư mục chứa `docker-compose.yml`.
