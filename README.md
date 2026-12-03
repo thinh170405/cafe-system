@@ -47,6 +47,10 @@ Compose chạy **15 container** gồm tám ứng dụng FastAPI, frontend, Traef
 
 ### Gọi món bằng QR
 
+Hướng dẫn cấu hình và chạy đồng thời ngrok với VNPAY Sandbox: [docs/HUONG_DAN_NGROK_VNPAY.md](docs/HUONG_DAN_NGROK_VNPAY.md).
+
+Khi dùng ngrok để khách quét bằng điện thoại, đặt `TABLE_PUBLIC_BASE_URL=https://<ten-tunnel>.ngrok-free.dev` trong `.env`, rồi chạy `docker compose up --build -d --no-deps --force-recreate table-service`. QR hiển thị trong POS sẽ chứa URL công khai này ngay cả khi nhân viên mở POS bằng `localhost`. Nếu ngrok cấp URL mới, cập nhật biến và tạo/tải lại QR; QR đã in với URL cũ không tự đổi. Ở lần mở đầu, ngrok miễn phí có thể hiện trang cảnh báo `ERR_NGROK_6024`; khách chọn **Visit Site** để vào trang bàn.
+
 QR cố định của từng bàn hiện ngay trong chi tiết bàn của POS và dẫn tới `/table/<table-id>`. Khách quét QR, phiên bàn được mở tự động và web cấp guest token ngắn hạn để chọn món, gửi yêu cầu; không cần PIN. Khi còn ở `AWAITING_APPROVAL`, khách có thể sửa số lượng, rút món hoặc hủy yêu cầu. Phục vụ xác nhận thì Order mới yêu cầu Inventory giữ nguyên liệu. Phiên `CHECKOUT` chặn gọi món mới; nhân viên đóng phiên sau khi các đơn đã thanh toán, bị hủy hoặc bị từ chối. Ai có ảnh QR đều có thể vào trang bàn, nên nhân viên cần xác nhận yêu cầu của khách trước khi pha chế.
 
 Thanh toán QR giả lập được tắt mặc định (`DEMO_QR_ENABLED=false`). Bật biến này chỉ trong môi trường kiểm thử cục bộ; VNPAY Sandbox dùng IPN đã xác thực để ghi nhận thanh toán thật.

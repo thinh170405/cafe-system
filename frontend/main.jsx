@@ -37,7 +37,7 @@ function Workspace({ user, logout }) {
   const isBar = user.role === 'barista';
   const canViewHistory = ['cashier', 'admin'].includes(user.role);
   const isAdmin = user.role === 'admin';
-  const canManage = ['admin', 'manager'].includes(user.role);
+  const canManage = isAdmin;
   const [page, setPage] = useState(canManage ? 'catalog' : 'work');
   const { revision, reload, notices, live } = useFeed(isBar ? 'bar' : 'floor');
   const tables = useData('tables', () => api('/tables'), revision);

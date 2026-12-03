@@ -1,0 +1,425 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="erd-all" name="ERD toàn hệ thống · 33 bảng">
+    <mxGraphModel dx="2400" dy="2350" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="2400" pageHeight="2350" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="ERD TOÀN HỆ THỐNG · NẾP CAFÉ" style="text;html=1;align=left;fontSize=29;fontStyle=1;fontColor=#173A43;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="17" width="2310" height="45" />
+        </mxCell>
+        <mxCell id="subtitle" value="33 bảng trong 7 database PostgreSQL · PK/FK hiện trên từng cột · chân quạ thể hiện FK nội bộ từng database" style="text;html=1;align=left;fontSize=17;fontColor=#52636A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="67" width="2300" height="35" />
+        </mxCell>
+        <mxCell id="group_auth_db" value="auth_db  |  Auth Service" style="rounded=1;html=1;container=1;pointerEvents=0;fillColor=#F7FAF8;strokeColor=#B9CFCA;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=22;spacingTop=14;fontSize=20;fontStyle=1;fontColor=#174C58;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="135" width="660" height="382" />
+        </mxCell>
+        <mxCell id="auth_db_ent_users" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_auth_db">
+          <mxGeometry x="28" y="104" width="286" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_db_ent_users_head" value="users" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="auth_db_ent_users">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_db_ent_users_body" value="PK id : uuid&#10;   created_at : timestamptz&#10;   full_name : varchar&#10;   is_active : boolean&#10;   password_hash : varchar&#10;   role : enum&#10;   token_version : integer&#10;   username : varchar" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="auth_db_ent_users">
+          <mxGeometry x="8" y="39" width="270" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="group_menu_db" value="menu_db  |  Menu Service" style="rounded=1;html=1;container=1;pointerEvents=0;fillColor=#F7FAF8;strokeColor=#B9CFCA;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=22;spacingTop=14;fontSize=20;fontStyle=1;fontColor=#174C58;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="700" y="135" width="978" height="382" />
+        </mxCell>
+        <mxCell id="menu_db_ent_categories" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_menu_db">
+          <mxGeometry x="28" y="104" width="286" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_categories_head" value="categories" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="menu_db_ent_categories">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_categories_body" value="PK id : uuid&#10;   name : varchar&#10;   sort_order : integer" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="menu_db_ent_categories">
+          <mxGeometry x="8" y="39" width="270" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_products" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_menu_db">
+          <mxGeometry x="346" y="104" width="286" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_products_head" value="products" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="menu_db_ent_products">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_products_body" value="PK id : uuid&#10;FK category_id : uuid&#10;   base_price : decimal&#10;   created_at : timestamptz&#10;   description : text&#10;   image_url : text&#10;   is_available : boolean&#10;   name : varchar" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="menu_db_ent_products">
+          <mxGeometry x="8" y="39" width="270" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_product_options" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_menu_db">
+          <mxGeometry x="664" y="104" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_product_options_head" value="product_options" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="menu_db_ent_product_options">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_ent_product_options_body" value="PK id : uuid&#10;FK product_id : uuid&#10;   extra_price : decimal&#10;   name : varchar&#10;   type : enum" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="menu_db_ent_product_options">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_fk_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_menu_db" source="menu_db_ent_product_options" target="menu_db_ent_products">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="menu_db_fk_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_menu_db" source="menu_db_ent_products" target="menu_db_ent_categories">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="group_table_db" value="table_db  |  Table Service" style="rounded=1;html=1;container=1;pointerEvents=0;fillColor=#F7FAF8;strokeColor=#B9CFCA;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=22;spacingTop=14;fontSize=20;fontStyle=1;fontColor=#174C58;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1700" y="135" width="660" height="402" />
+        </mxCell>
+        <mxCell id="table_db_ent_table_sessions" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_table_db">
+          <mxGeometry x="28" y="104" width="286" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="table_db_ent_table_sessions_head" value="table_sessions" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="table_db_ent_table_sessions">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="table_db_ent_table_sessions_body" value="PK id : uuid&#10;   closed_at : timestamptz&#10;   failed_attempts : integer&#10;   locked_until : timestamptz&#10;   opened_at : timestamptz&#10;   opened_by : uuid&#10;   pin_hash : text&#10;   status : text&#10;   table_id : uuid" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="table_db_ent_table_sessions">
+          <mxGeometry x="8" y="39" width="270" height="189" as="geometry" />
+        </mxCell>
+        <mxCell id="table_db_ent_guest_sessions" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_table_db">
+          <mxGeometry x="346" y="104" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="table_db_ent_guest_sessions_head" value="guest_sessions" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="table_db_ent_guest_sessions">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="table_db_ent_guest_sessions_body" value="PK id : uuid&#10;FK table_session_id : uuid&#10;   expires_at : timestamptz&#10;   revoked_at : timestamptz&#10;   token_hash : text" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="table_db_ent_guest_sessions">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="table_db_fk_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_table_db" source="table_db_ent_guest_sessions" target="table_db_ent_table_sessions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="group_order_db" value="order_db  |  Order Service" style="rounded=1;html=1;container=1;pointerEvents=0;fillColor=#F7FAF8;strokeColor=#B9CFCA;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=22;spacingTop=14;fontSize=20;fontStyle=1;fontColor=#174C58;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="565" width="978" height="652" />
+        </mxCell>
+        <mxCell id="order_db_ent_tables" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_order_db">
+          <mxGeometry x="28" y="104" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_tables_head" value="tables" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="order_db_ent_tables">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_tables_body" value="PK id : uuid&#10;   checkout_locked : boolean&#10;   name : varchar&#10;   status : enum&#10;   zone : varchar" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="order_db_ent_tables">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_orders" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_order_db">
+          <mxGeometry x="346" y="104" width="286" height="292" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_orders_head" value="orders" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="order_db_ent_orders">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_orders_body" value="PK id : uuid&#10;FK table_id : uuid&#10;   created_at : timestamptz&#10;   created_by : uuid&#10;   note : text&#10;   request_hash : varchar&#10;   request_key : varchar&#10;   source : varchar&#10;   status : enum&#10;   subtotal : decimal&#10;   table_session_id : uuid&#10;   updated_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="order_db_ent_orders">
+          <mxGeometry x="8" y="39" width="270" height="249" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_order_items" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_order_db">
+          <mxGeometry x="664" y="104" width="286" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_order_items_head" value="order_items" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="order_db_ent_order_items">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_order_items_body" value="PK id : uuid&#10;FK order_id : uuid&#10;   note : text&#10;   options_json : jsonb&#10;   product_id : uuid&#10;   product_name : varchar&#10;   quantity : integer&#10;   unit_price : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="order_db_ent_order_items">
+          <mxGeometry x="8" y="39" width="270" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_order_item_changes" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_order_db">
+          <mxGeometry x="28" y="434" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_order_item_changes_head" value="order_item_changes" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="order_db_ent_order_item_changes">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_order_item_changes_body" value="PK id : uuid&#10;FK order_id : uuid&#10;   items : jsonb&#10;   reason : text&#10;   status : enum" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="order_db_ent_order_item_changes">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_outbox" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_order_db">
+          <mxGeometry x="346" y="434" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_outbox_head" value="outbox" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="order_db_ent_outbox">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_outbox_body" value="PK id : uuid&#10;   created_at : timestamptz&#10;   event_type : varchar&#10;   payload : jsonb&#10;   published_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="order_db_ent_outbox">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_processed_events" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_order_db">
+          <mxGeometry x="664" y="434" width="286" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_processed_events_head" value="processed_events" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="order_db_ent_processed_events">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_ent_processed_events_body" value="PK event_id : uuid&#10;   processed_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="order_db_ent_processed_events">
+          <mxGeometry x="8" y="39" width="270" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_fk_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=1;exitY=0.5;entryX=0.1;entryY=1;" edge="1" parent="group_order_db" source="order_db_ent_order_item_changes" target="order_db_ent_orders">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="510" />
+              <mxPoint x="330" y="411" />
+              <mxPoint x="375" y="411" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="order_db_fk_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_order_db" source="order_db_ent_order_items" target="order_db_ent_orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="order_db_fk_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_order_db" source="order_db_ent_orders" target="order_db_ent_tables">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="group_inventory_db" value="inventory_db  |  Inventory Service" style="rounded=1;html=1;container=1;pointerEvents=0;fillColor=#F7FAF8;strokeColor=#B9CFCA;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=22;spacingTop=14;fontSize=20;fontStyle=1;fontColor=#174C58;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1050" y="565" width="1296" height="762" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_ingredients" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="28" y="104" width="286" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_ingredients_head" value="ingredients" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_ingredients">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_ingredients_body" value="PK id : uuid&#10;   min_stock : decimal&#10;   name : varchar&#10;   reserved_quantity : decimal&#10;   stock_quantity : decimal&#10;   unit : varchar" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_ingredients">
+          <mxGeometry x="8" y="39" width="270" height="129" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_recipes" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="346" y="104" width="286" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_recipes_head" value="recipes" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_recipes">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_recipes_body" value="PK id : uuid&#10;FK ingredient_id : uuid&#10;   product_id : uuid&#10;   quantity : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_recipes">
+          <mxGeometry x="8" y="39" width="270" height="89" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_counts" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="664" y="104" width="286" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_counts_head" value="stock_counts" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_stock_counts">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_counts_body" value="PK id : uuid&#10;FK ingredient_id : uuid&#10;   actual_quantity : decimal&#10;   counted_by : uuid&#10;   created_at : timestamptz&#10;   expected_quantity : decimal&#10;   note : varchar&#10;   variance : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_stock_counts">
+          <mxGeometry x="8" y="39" width="270" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_movements" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="982" y="104" width="286" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_movements_head" value="stock_movements" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_stock_movements">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_movements_body" value="PK id : uuid&#10;FK ingredient_id : uuid&#10;   created_at : timestamptz&#10;   delta : decimal&#10;   quantity : decimal&#10;   ref : uuid&#10;   type : enum" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_stock_movements">
+          <mxGeometry x="8" y="39" width="270" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_reservations" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="28" y="354" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_reservations_head" value="stock_reservations" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_stock_reservations">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_reservations_body" value="PK id : uuid&#10;   created_at : timestamptz&#10;   legacy_deducted : boolean&#10;   order_id : uuid&#10;   status : enum" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_stock_reservations">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_reservation_items" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="346" y="354" width="286" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_reservation_items_head" value="stock_reservation_items" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_stock_reservation_items">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_stock_reservation_items_body" value="PK ingredient_id : uuid&#10;PK reservation_id : uuid&#10;   quantity : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_stock_reservation_items">
+          <mxGeometry x="8" y="39" width="270" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_deferred_changes" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="664" y="354" width="286" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_deferred_changes_head" value="deferred_changes" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_deferred_changes">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_deferred_changes_body" value="PK change_id : uuid&#10;   correlation_id : varchar&#10;   demand : jsonb&#10;   order_id : uuid" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_deferred_changes">
+          <mxGeometry x="8" y="39" width="270" height="89" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_terminal_orders" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="982" y="354" width="286" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_terminal_orders_head" value="terminal_orders" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_terminal_orders">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_terminal_orders_body" value="PK order_id : uuid" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_terminal_orders">
+          <mxGeometry x="8" y="39" width="270" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_processed_changes" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="28" y="544" width="286" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_processed_changes_head" value="processed_changes" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_processed_changes">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_processed_changes_body" value="PK change_id : uuid" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_processed_changes">
+          <mxGeometry x="8" y="39" width="270" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_outbox" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="346" y="544" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_outbox_head" value="outbox" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_outbox">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_outbox_body" value="PK id : uuid&#10;   created_at : timestamptz&#10;   event_type : varchar&#10;   payload : jsonb&#10;   published_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_outbox">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_processed_events" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_inventory_db">
+          <mxGeometry x="664" y="544" width="286" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_processed_events_head" value="processed_events" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="inventory_db_ent_processed_events">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_ent_processed_events_body" value="PK event_id : uuid&#10;   processed_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="inventory_db_ent_processed_events">
+          <mxGeometry x="8" y="39" width="270" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_fk_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_inventory_db" source="inventory_db_ent_recipes" target="inventory_db_ent_ingredients">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inventory_db_fk_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.5;exitY=0;entryX=0.7;entryY=0;" edge="1" parent="group_inventory_db" source="inventory_db_ent_stock_counts" target="inventory_db_ent_ingredients">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="807" y="83" />
+              <mxPoint x="228" y="83" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inventory_db_fk_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.5;exitY=0;entryX=0.25;entryY=0;" edge="1" parent="group_inventory_db" source="inventory_db_ent_stock_movements" target="inventory_db_ent_ingredients">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1125" y="67" />
+              <mxPoint x="100" y="67" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inventory_db_fk_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.25;entryX=0.8;entryY=1;" edge="1" parent="group_inventory_db" source="inventory_db_ent_stock_reservation_items" target="inventory_db_ent_ingredients">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="382" />
+              <mxPoint x="330" y="292" />
+              <mxPoint x="257" y="292" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inventory_db_fk_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_inventory_db" source="inventory_db_ent_stock_reservation_items" target="inventory_db_ent_stock_reservations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="group_payment_db" value="payment_db  |  Payment Service" style="rounded=1;html=1;container=1;pointerEvents=0;fillColor=#F7FAF8;strokeColor=#B9CFCA;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=22;spacingTop=14;fontSize=20;fontStyle=1;fontColor=#174C58;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="1385" width="1296" height="732" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_payments" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="28" y="104" width="286" height="272" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_payments_head" value="table_payments" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_table_payments">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_payments_body" value="PK id : uuid&#10;   amount : decimal&#10;   checkout_url : varchar&#10;   created_at : timestamptz&#10;   idempotency_key : varchar&#10;   method : varchar&#10;   orders_json : jsonb&#10;   paid_by : uuid&#10;   provider : varchar&#10;   status : varchar&#10;   table_id : uuid" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_table_payments">
+          <mxGeometry x="8" y="39" width="270" height="229" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_payment_orders" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="346" y="104" width="286" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_payment_orders_head" value="table_payment_orders" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_table_payment_orders">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_payment_orders_body" value="PK order_id : uuid&#10;PK payment_id : uuid&#10;   amount : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_table_payment_orders">
+          <mxGeometry x="8" y="39" width="270" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_invoices" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="664" y="104" width="286" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_invoices_head" value="table_invoices" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_table_invoices">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_table_invoices_body" value="PK id : uuid&#10;FK payment_id : uuid&#10;   issued_at : timestamptz&#10;   orders_json : jsonb&#10;   table_id : uuid&#10;   total : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_table_invoices">
+          <mxGeometry x="8" y="39" width="270" height="129" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_order_snapshots" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="982" y="104" width="286" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_order_snapshots_head" value="order_snapshots" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_order_snapshots">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_order_snapshots_body" value="PK order_id : uuid&#10;   items_json : jsonb&#10;   status : varchar&#10;   total : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_order_snapshots">
+          <mxGeometry x="8" y="39" width="270" height="89" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_payments" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="28" y="414" width="286" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_payments_head" value="payments" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_payments">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_payments_body" value="PK id : uuid&#10;   amount : decimal&#10;   checkout_url : varchar&#10;   created_at : timestamptz&#10;   idempotency_key : varchar&#10;   method : enum&#10;   order_id : uuid&#10;   paid_by : uuid&#10;   provider : varchar&#10;   status : enum" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_payments">
+          <mxGeometry x="8" y="39" width="270" height="209" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_invoices" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="346" y="414" width="286" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_invoices_head" value="invoices" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_invoices">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_invoices_body" value="PK id : uuid&#10;FK payment_id : uuid&#10;   issued_at : timestamptz&#10;   items_json : jsonb&#10;   order_id : uuid&#10;   total : decimal" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_invoices">
+          <mxGeometry x="8" y="39" width="270" height="129" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_outbox" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="664" y="414" width="286" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_outbox_head" value="outbox" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_outbox">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_outbox_body" value="PK id : uuid&#10;   created_at : timestamptz&#10;   event_type : varchar&#10;   payload : jsonb&#10;   published_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_outbox">
+          <mxGeometry x="8" y="39" width="270" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_processed_events" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_payment_db">
+          <mxGeometry x="982" y="414" width="286" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_processed_events_head" value="processed_events" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="payment_db_ent_processed_events">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_ent_processed_events_body" value="PK event_id : uuid&#10;   processed_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="payment_db_ent_processed_events">
+          <mxGeometry x="8" y="39" width="270" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_fk_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_payment_db" source="payment_db_ent_invoices" target="payment_db_ent_payments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="payment_db_fk_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.5;exitY=0;entryX=0.55;entryY=0;" edge="1" parent="group_payment_db" source="payment_db_ent_table_invoices" target="payment_db_ent_table_payments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="807" y="80" />
+              <mxPoint x="185" y="80" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="payment_db_fk_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=20;html=1;strokeColor=#3F7780;strokeWidth=2;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="group_payment_db" source="payment_db_ent_table_payment_orders" target="payment_db_ent_table_payments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="group_reporting_db" value="reporting_db  |  Reporting Service" style="rounded=1;html=1;container=1;pointerEvents=0;fillColor=#F7FAF8;strokeColor=#B9CFCA;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=22;spacingTop=14;fontSize=20;fontStyle=1;fontColor=#174C58;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1360" y="1385" width="660" height="402" />
+        </mxCell>
+        <mxCell id="reporting_db_ent_sales" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_reporting_db">
+          <mxGeometry x="28" y="104" width="286" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting_db_ent_sales_head" value="sales" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="reporting_db_ent_sales">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting_db_ent_sales_body" value="PK order_id : uuid&#10;   amount : decimal&#10;   items : jsonb&#10;   last_order_event_at : timestamptz&#10;   paid_at : timestamptz&#10;   payment_id : uuid&#10;   payment_method : text&#10;   source : text&#10;   status : text" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="reporting_db_ent_sales">
+          <mxGeometry x="8" y="39" width="270" height="189" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting_db_ent_processed_events" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="group_reporting_db">
+          <mxGeometry x="346" y="104" width="286" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting_db_ent_processed_events_head" value="processed_events" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="reporting_db_ent_processed_events">
+          <mxGeometry x="0" y="0" width="286" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting_db_ent_processed_events_body" value="PK event_id : uuid&#10;   processed_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="reporting_db_ent_processed_events">
+          <mxGeometry x="8" y="39" width="270" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_head" value="QUY ƯỚC VÀ THAM CHIẾU LIÊN SERVICE" style="text;html=1;align=left;fontSize=21;fontStyle=1;fontColor=#173A43;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="30" y="2152" width="2310" height="36" />
+        </mxCell>
+        <mxCell id="legend_0" value="PK = khóa chính; FK = khóa ngoại PostgreSQL trong cùng database. Chân quạ: bảng con nhiều → bảng cha một." style="text;html=1;align=left;fontSize=15;fontColor=#52636A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="2193" width="2300" height="23" />
+        </mxCell>
+        <mxCell id="legend_1" value="UUID xuyên database chỉ là liên kết logic, không phải FK vật lý:" style="text;html=1;align=left;fontSize=15;fontColor=#52636A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="2218" width="2300" height="23" />
+        </mxCell>
+        <mxCell id="legend_2" value="table_db.table_sessions.table_id → order_db.tables.id; inventory_db.recipes.product_id → menu_db.products.id;" style="text;html=1;align=left;fontSize=15;fontColor=#52636A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="2243" width="2300" height="23" />
+        </mxCell>
+        <mxCell id="legend_3" value="inventory_db.stock_reservations.order_id → order_db.orders.id; payment_db.table_payments.table_id → order_db.tables.id;" style="text;html=1;align=left;fontSize=15;fontColor=#52636A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="2268" width="2300" height="23" />
+        </mxCell>
+        <mxCell id="legend_4" value="payment_db.table_payment_orders.order_id → order_db.orders.id; reporting_db.sales.order_id → order_db.orders.id;" style="text;html=1;align=left;fontSize=15;fontColor=#52636A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="2293" width="2300" height="23" />
+        </mxCell>
+        <mxCell id="legend_5" value="Các cột người tạo/người thu tiền dùng UUID tham chiếu logic tới auth_db.users.id." style="text;html=1;align=left;fontSize=15;fontColor=#52636A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="32" y="2318" width="2300" height="23" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

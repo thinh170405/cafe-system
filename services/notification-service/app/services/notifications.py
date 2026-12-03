@@ -6,7 +6,6 @@ from app.schemas.notifications import Channel, Event, Notification
 
 ROLES = {
     "admin": {"admin", "bar", "floor"},
-    "manager": {"admin", "floor"},
     "barista": {"bar"},
     "cashier": {"floor"},
     "waiter": {"floor"},

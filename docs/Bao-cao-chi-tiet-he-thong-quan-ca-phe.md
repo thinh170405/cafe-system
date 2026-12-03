@@ -9,6 +9,8 @@ Ngày cập nhật: 03/12/2026
 
 ## Tóm tắt
 
+Phần phân tích trách nhiệm, database, API, liên kết và kỹ thuật của từng service, đặc biệt là Payment, nằm trong [báo cáo kỹ thuật từng service](BAO_CAO_TUNG_SERVICE.md). [Slide bảo vệ với ERD hoàn chỉnh](Slide-bao-cao-do-an-Nep-Cafe-ERD-hoan-chinh.pptx) trình bày các nội dung chính và sơ đồ.
+
 Nếp Café là ứng dụng web phục vụ quy trình tại quán: quản lý thực đơn và bàn, gọi món tại quầy hoặc từ QR ở bàn, giữ nguyên liệu, pha chế, phục vụ, thanh toán, thông báo và báo cáo. Hệ thống dùng tám ứng dụng FastAPI: bảy service nghiệp vụ Auth, Menu, Table, Order, Inventory, Payment, Reporting và một Notification Service. Frontend React/Vite gọi qua Traefik; PostgreSQL, RabbitMQ và Redis đảm nhiệm lưu trữ và truyền tin. Docker Compose hiện khai báo 15 container.
 
 Bản báo cáo này mô tả **mã nguồn đang có**, không coi các chức năng dự kiến là đã hoàn tất. Các giao dịch liên service dùng sự kiện; Order–Inventory là một saga, còn Payment dùng khóa idempotency để chống thu trùng. Định lượng công thức chỉ cho số tồn sổ sách dự kiến. Kiểm kho nhập số thực đếm, lưu chênh lệch và hiệu chỉnh sổ sách; vì vậy hao hụt thực tế vẫn được ghi nhận.
@@ -26,7 +28,6 @@ Hệ thống đặt ra năm mục tiêu: (1) chốt tên, giá và tùy chọn t
 | Tác nhân | Quyền chính | Giới hạn |
 |---|---|---|
 | Admin | Quản lý tài khoản, menu, bàn, kho; xem báo cáo và giao dịch | Không có đặc quyền bỏ qua quy tắc trạng thái đơn |
-| Manager | Quản lý menu, bàn, kho; xem báo cáo; tham gia bán hàng | Không quản lý tài khoản nhân viên |
 | Cashier | Tạo đơn, thanh toán toàn bàn, xem giao dịch/hóa đơn, thao tác phiên bàn | Không sửa công thức hoặc tài khoản |
 | Waiter | Mở bàn, tạo đơn, duyệt yêu cầu QR, xác nhận đã phục vụ | Không thu tiền hoặc sửa kho |
 | Barista | Xem đơn đã xác nhận, bắt đầu pha chế, báo món sẵn sàng | Không tự xác nhận thanh toán |

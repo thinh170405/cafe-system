@@ -21,7 +21,7 @@ from app.schemas.payments import (
 from app.services.payments import PaymentService
 
 router = APIRouter()
-cashier = Depends(require_roles("cashier", "admin", "manager"))
+cashier = Depends(require_roles("cashier", "admin"))
 
 
 async def get_service() -> AsyncIterator[PaymentService]:

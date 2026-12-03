@@ -101,7 +101,7 @@ def staff(
 ) -> UUID:
     if user is None:
         raise fail(401, "UNAUTHORIZED", "Authentication required")
-    if role not in {"waiter", "cashier", "manager", "admin"}:
+    if role not in {"waiter", "cashier", "admin"}:
         raise fail(403, "FORBIDDEN", "Role cannot manage table sessions")
     return user
 
@@ -163,8 +163,10 @@ async def ready():
 async def qr_code(table_id: UUID, request: Request):
     if not await table_exists(table_id):
         raise fail(404, "TABLE_NOT_FOUND", "Table not found")
+    public_base_url = os.getenv("TABLE_PUBLIC_BASE_URL", "").strip().rstrip("/")
     scheme = request.headers.get("x-forwarded-proto", request.url.scheme)
-    target = f"{scheme}://{request.headers['host']}/table/{table_id}"
+    base_url = public_base_url or f"{scheme}://{request.headers['host']}"
+    target = f"{base_url}/table/{table_id}"
     image = qrcode.make(target, image_factory=qrcode.image.svg.SvgPathImage)
     return Response(image.to_string(), media_type="image/svg+xml")
 

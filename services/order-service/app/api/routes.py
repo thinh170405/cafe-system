@@ -26,9 +26,9 @@ from app.services.orders import OrderService
 
 router = APIRouter(dependencies=[Depends(require_roles(*all_roles))])
 guest_router = APIRouter()
-admin = Depends(require_roles("admin", "manager"))
-server = Depends(require_roles("waiter", "cashier", "manager"))
-cashier = Depends(require_roles("cashier", "admin", "manager"))
+admin = Depends(require_roles("admin"))
+server = Depends(require_roles("waiter", "cashier", "admin"))
+cashier = Depends(require_roles("cashier", "admin"))
 Actor = Annotated[UUID, Depends(actor)]
 Role = Annotated[str, Header(alias="X-User-Role")]
 

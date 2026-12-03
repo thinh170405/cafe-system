@@ -10,7 +10,6 @@ from app.core.database import Base
 
 class Role(StrEnum):
     admin = "admin"
-    manager = "manager"
     cashier = "cashier"
     waiter = "waiter"
     barista = "barista"

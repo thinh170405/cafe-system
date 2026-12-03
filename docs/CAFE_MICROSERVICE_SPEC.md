@@ -13,13 +13,14 @@ Không triển khai quản lý ca làm/chấm công, hoàn tiền, xuất báo c
 | Vai trò | Chức năng chính |
 |---|---|
 | `admin` | Quản lý tài khoản, thực đơn, bàn, kho; xem báo cáo; thao tác thu ngân |
-| `manager` | Quản lý thực đơn, bàn, kho; xem báo cáo và tham gia luồng bán hàng; không quản lý tài khoản |
 | `cashier` | Tạo đơn, thanh toán toàn bàn, xem giao dịch/hóa đơn và thao tác phiên bàn |
 | `waiter` | Tạo đơn, duyệt yêu cầu QR, cập nhật phục vụ và thao tác phiên bàn |
 | `barista` | Xem đơn, cập nhật trạng thái pha chế được cho phép |
 | Khách tại bàn | Quét QR cố định để xem menu, gửi, xem, sửa hoặc hủy yêu cầu đang chờ duyệt |
 
 Auth cung cấp đăng nhập, làm mới JWT, xem thông tin, đăng xuất (thu hồi token cũ qua `token_version`). Chỉ admin tạo, liệt kê và sửa/khóa tài khoản. Traefik ForwardAuth gọi `/auth/verify`, rồi chuyển `X-User-Id`, `X-User-Role` cho service đích. Các route khách dùng `X-Guest-Token` do Table Service cấp.
+
+Vai trò `manager` đã được gộp vào `admin`. Migration chuyển tài khoản Manager hiện có sang Admin và thu hồi phiên đăng nhập cũ; người dùng đăng nhập lại bằng tên và mật khẩu cũ.
 
 ## 3. Kiến trúc và quyền sở hữu dữ liệu
 
@@ -42,7 +43,7 @@ Service không đọc trực tiếp database của service khác. Order gọi Me
 
 ### 4.1 Bàn và QR
 
-Admin/manager tạo, sửa bàn vật lý; bàn có trạng thái `free`, `occupied`, `reserved`. QR cố định hiện trong POS cho từng bàn. Khi khách quét, Table tự mở phiên `OPEN` nếu chưa có và cấp guest token có hạn dùng, lưu dạng băm; không yêu cầu PIN. Một bàn chỉ có một phiên chưa đóng. Đóng phiên thu hồi token cũ. Vì QR có thể được chụp lại, yêu cầu món của khách luôn cần nhân viên duyệt.
+Admin tạo, sửa bàn vật lý; bàn có trạng thái `free`, `occupied`, `reserved`. QR cố định hiện trong POS cho từng bàn. Khi khách quét, Table tự mở phiên `OPEN` nếu chưa có và cấp guest token có hạn dùng, lưu dạng băm; không yêu cầu PIN. Một bàn chỉ có một phiên chưa đóng. Đóng phiên thu hồi token cũ. Vì QR có thể được chụp lại, yêu cầu món của khách luôn cần nhân viên duyệt.
 
 Khách gửi đơn với `Idempotency-Key` khi phiên còn `OPEN`; đơn ở `AWAITING_APPROVAL`. Khách sửa số lượng (0 để bỏ món) hoặc hủy trước khi nhân viên quyết định. Nhân viên chấp nhận thì Order mới yêu cầu Inventory giữ nguyên liệu; từ chối chuyển `REJECTED`. Chuyển phiên sang `CHECKOUT` chặn yêu cầu QR mới. Đóng phiên chỉ được khi tất cả đơn của phiên đã `PAID`, `CANCELLED` hoặc `REJECTED`, sau đó thu hồi guest token.
 
@@ -54,11 +55,11 @@ Các trạng thái Order trong mã nguồn: `AWAITING_APPROVAL`, `PENDING`, `CON
 
 ### 4.3 Payment và hóa đơn
 
-Thu ngân/admin/manager mở chi tiết bàn và chốt toàn bộ các Order chưa thanh toán. Chỉ chốt khi mọi Order trong tập đều `SERVED`; Order khóa bàn để không nhận lượt gọi thêm. Payment lấy số tiền từ Order, lưu danh sách Order cùng số tiền từng đơn và yêu cầu `Idempotency-Key`. Giao diện chỉ có **tiền mặt** và **VNPAY Sandbox**. Tiền mặt hoàn tất ngay. Mỗi lần bấm tạo QR VNPAY dùng key và mã giao dịch mới; lượt QR trước được đánh dấu hết hiệu lực trong hệ thống. Chỉ IPN hợp lệ ghi nhận tiền; trang return không ghi tiền. Có API QueryDr đối soát khi thông báo chậm. Giao dịch thành công tạo **một hóa đơn toàn bàn** và phát `payment.completed` cho từng Order để Order chuyển `PAID`, Reporting ghi đúng phần doanh thu của từng đơn. Lịch sử Payment chỉ tính giao dịch gộp một lần. API thanh toán theo Order và QR giả lập vẫn tồn tại cho tương thích dữ liệu cũ, nhưng giao diện POS không dùng. Chưa thanh toán từng phần, hoàn tiền hay tích hợp VNPAY production.
+Thu ngân/admin mở chi tiết bàn và chốt toàn bộ các Order chưa thanh toán. Chỉ chốt khi mọi Order trong tập đều `SERVED`; Order khóa bàn để không nhận lượt gọi thêm. Payment lấy số tiền từ Order, lưu danh sách Order cùng số tiền từng đơn và yêu cầu `Idempotency-Key`. Giao diện chỉ có **tiền mặt** và **VNPAY Sandbox**. Tiền mặt hoàn tất ngay. Mỗi lần bấm tạo QR VNPAY dùng key và mã giao dịch mới; lượt QR trước được đánh dấu hết hiệu lực trong hệ thống. Chỉ IPN hợp lệ ghi nhận tiền; trang return không ghi tiền. Có API QueryDr đối soát khi thông báo chậm. Giao dịch thành công tạo **một hóa đơn toàn bàn** và phát `payment.completed` cho từng Order để Order chuyển `PAID`, Reporting ghi đúng phần doanh thu của từng đơn. Lịch sử Payment chỉ tính giao dịch gộp một lần. API thanh toán theo Order và QR giả lập vẫn tồn tại cho tương thích dữ liệu cũ, nhưng giao diện POS không dùng. Chưa thanh toán từng phần, hoàn tiền hay tích hợp VNPAY production.
 
 ### 4.4 Notification và Reporting
 
-Notification nhận sự kiện, lưu tối đa 50 tin gần nhất trong Redis và đẩy qua WebSocket theo kênh/quyền. Reporting nhận `order.status_changed` và `payment.completed` vào `reporting_db`, đánh dấu `event_id` để tránh tính trùng. API tổng quan theo ngày giờ Việt Nam trả số đơn đã trả, doanh thu thực thu, giá trị đơn trung bình, doanh thu theo ngày/phương thức/nguồn QR-POS, số đơn hủy/từ chối và 10 món bán chạy. Chỉ admin/manager xem báo cáo. Báo cáo có thể trễ ngắn vì xử lý bất đồng bộ.
+Notification nhận sự kiện, lưu tối đa 50 tin gần nhất trong Redis và đẩy qua WebSocket theo kênh/quyền. Reporting nhận `order.status_changed` và `payment.completed` vào `reporting_db`, đánh dấu `event_id` để tránh tính trùng. API tổng quan theo ngày giờ Việt Nam trả số đơn đã trả, doanh thu thực thu, giá trị đơn trung bình, doanh thu theo ngày/phương thức/nguồn QR-POS, số đơn hủy/từ chối và 10 món bán chạy. Chỉ admin xem báo cáo. Báo cáo có thể trễ ngắn vì xử lý bất đồng bộ.
 
 ## 5. API chính qua Gateway
 

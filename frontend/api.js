@@ -152,7 +152,6 @@ export const roleNames = {
   cashier: 'Thu ngân',
   waiter: 'Phục vụ',
   barista: 'Pha chế',
-  manager: 'Quản lý',
 };
 export const states = {
   AWAITING_APPROVAL: 'Chờ phục vụ xác nhận',

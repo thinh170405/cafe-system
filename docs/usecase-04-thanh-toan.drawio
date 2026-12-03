@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+<diagram id="usecase-04-thanh-toan" name="usecase-04-thanh-toan">
+<mxGraphModel dx="1100" dy="730" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1100" pageHeight="730" background="#FFFFFF">
+<root>
+<mxCell id="0"/>
+<mxCell id="1" parent="0"/>
+<mxCell id="title" value="04 · THANH TOÁN TOÀN BÀN" style="text;html=1;align=left;fontSize=23;fontStyle=1;fontColor=#173A43;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+<mxGeometry x="25" y="10" width="1050" height="40" as="geometry"/>
+</mxCell>
+<mxCell id="system" value="Hệ thống Nếp Café" style="swimlane;startSize=34;html=1;fillColor=#FAFCFB;strokeColor=#B2C9CD;fontColor=#173A43;fontSize=17;fontStyle=1;" vertex="1" parent="1">
+<mxGeometry x="190" y="70" width="720" height="600" as="geometry"/>
+</mxCell>
+<mxCell id="cashier" value="Thu ngân / Admin" style="shape=umlActor;html=1;verticalAlign=bottom;fontSize=14;fontColor=#173A43;strokeColor=#174C58;" vertex="1" parent="1">
+<mxGeometry x="25" y="150" width="130" height="85" as="geometry"/>
+</mxCell>
+<mxCell id="vnpay" value="VNPAY Sandbox" style="shape=umlActor;html=1;verticalAlign=bottom;fontSize=14;fontColor=#173A43;strokeColor=#174C58;" vertex="1" parent="1">
+<mxGeometry x="950" y="300" width="130" height="85" as="geometry"/>
+</mxCell>
+<mxCell id="bill" value="Xem tổng tiền toàn bàn" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="80" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="checkout" value="Chốt bàn để thanh toán" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="180" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="cash" value="Thu tiền mặt" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="280" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="history" value="Xem lịch sử giao dịch" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="380" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="invoice" value="Xem hóa đơn gộp" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="480" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="qr" value="Tạo QR VNPAY mới" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="80" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="status" value="Theo dõi giao dịch chờ" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="180" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="verify" value="Xác nhận IPN VNPAY" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="280" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="reconcile" value="Đối soát giao dịch" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="380" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="receipt" value="Tạo hóa đơn khi trả thành công" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="480" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="association1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cashier" target="bill">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cashier" target="checkout">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cashier" target="cash">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cashier" target="qr">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cashier" target="status">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cashier" target="history">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cashier" target="invoice">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="vnpay" target="verify">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="relation23" value="«include»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8C708A;strokeWidth=1.5;startArrow=none;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#FFFFFF;labelPlacement=auto;" edge="1" parent="system" source="cash" target="receipt">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="relation24" value="«include»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8C708A;strokeWidth=1.5;startArrow=none;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#FFFFFF;labelPlacement=auto;" edge="1" parent="system" source="verify" target="receipt">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+</root>
+</mxGraphModel>
+</diagram>
+</mxfile>

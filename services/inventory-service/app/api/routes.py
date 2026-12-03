@@ -24,8 +24,8 @@ from app.schemas.domain import (
 from app.services.inventory import Inventory
 
 router = APIRouter(prefix="/inventory")
-admin = Depends(require_roles("admin", "manager"))
-cashier = Depends(require_roles("admin", "cashier", "manager"))
+admin = Depends(require_roles("admin"))
+cashier = Depends(require_roles("admin", "cashier"))
 
 
 async def get_inventory() -> AsyncIterator[Inventory]:

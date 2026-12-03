@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+<diagram id="usecase-03-quan-ly-kho" name="usecase-03-quan-ly-kho">
+<mxGraphModel dx="1100" dy="730" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1100" pageHeight="730" background="#FFFFFF">
+<root>
+<mxCell id="0"/>
+<mxCell id="1" parent="0"/>
+<mxCell id="title" value="03 · QUẢN LÝ KHO" style="text;html=1;align=left;fontSize=23;fontStyle=1;fontColor=#173A43;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+<mxGeometry x="25" y="10" width="1050" height="40" as="geometry"/>
+</mxCell>
+<mxCell id="system" value="Hệ thống Nếp Café" style="swimlane;startSize=34;html=1;fillColor=#FAFCFB;strokeColor=#B2C9CD;fontColor=#173A43;fontSize=17;fontStyle=1;" vertex="1" parent="1">
+<mxGeometry x="190" y="70" width="720" height="600" as="geometry"/>
+</mxCell>
+<mxCell id="admin" value="Admin" style="shape=umlActor;html=1;verticalAlign=bottom;fontSize=14;fontColor=#173A43;strokeColor=#174C58;" vertex="1" parent="1">
+<mxGeometry x="25" y="160" width="130" height="85" as="geometry"/>
+</mxCell>
+<mxCell id="ingredients" value="Quản lý nguyên liệu" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="90" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="import" value="Nhập hàng" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="200" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="recipe" value="Quản lý công thức" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="310" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="low" value="Xem cảnh báo tồn thấp" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="35" y="420" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="count" value="Kiểm kho thực đếm" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="90" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="diff" value="Ghi nhận chênh lệch" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="200" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="movements" value="Xem lịch sử nhập xuất" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="310" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="history" value="Xem lịch sử kiểm kho" style="ellipse;html=1;whiteSpace=wrap;fillColor=#E8F2F2;strokeColor=#6FA2AA;fontColor=#173A43;fontSize=14;" vertex="1" parent="system">
+<mxGeometry x="390" y="420" width="290" height="63" as="geometry"/>
+</mxCell>
+<mxCell id="association1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="ingredients">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="import">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="recipe">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="low">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="count">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="movements">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="association7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=none;endArrow=none;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="history">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="relation15" value="«include»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#8C708A;strokeWidth=1.5;startArrow=none;endArrow=open;dashed=1;fontSize=12;labelBackgroundColor=#FFFFFF;labelPlacement=auto;" edge="1" parent="system" source="count" target="diff">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+</root>
+</mxGraphModel>
+</diagram>
+</mxfile>

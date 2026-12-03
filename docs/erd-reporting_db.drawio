@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+<diagram id="erd-reporting_db" name="erd-reporting_db">
+<mxGraphModel dx="660" dy="402" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="660" pageHeight="402" background="#FFFFFF">
+<root>
+<mxCell id="0"/>
+<mxCell id="1" parent="0"/>
+<mxCell id="ent_sales" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="1">
+<mxGeometry x="28" y="104" width="286" height="232" as="geometry"/>
+</mxCell>
+<mxCell id="ent_sales_head" value="sales" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="ent_sales">
+<mxGeometry x="0" y="0" width="286" height="34" as="geometry"/>
+</mxCell>
+<mxCell id="ent_sales_body" value="PK order_id : uuid&#10;   amount : decimal&#10;   items : jsonb&#10;   last_order_event_at : timestamptz&#10;   paid_at : timestamptz&#10;   payment_id : uuid&#10;   payment_method : text&#10;   source : text&#10;   status : text" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="ent_sales">
+<mxGeometry x="8" y="39" width="270" height="189" as="geometry"/>
+</mxCell>
+<mxCell id="ent_processed_events" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="1">
+<mxGeometry x="346" y="104" width="286" height="92" as="geometry"/>
+</mxCell>
+<mxCell id="ent_processed_events_head" value="processed_events" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="ent_processed_events">
+<mxGeometry x="0" y="0" width="286" height="34" as="geometry"/>
+</mxCell>
+<mxCell id="ent_processed_events_body" value="PK event_id : uuid&#10;   processed_at : timestamptz" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="ent_processed_events">
+<mxGeometry x="8" y="39" width="270" height="49" as="geometry"/>
+</mxCell>
+<mxCell id="title" value="ERD · reporting_db" style="text;html=1;align=left;fontSize=22;fontStyle=1;fontColor=#173A43;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+<mxGeometry x="28" y="18" width="604" height="40" as="geometry"/>
+</mxCell>
+<mxCell id="note" value="PK: khóa chính · FK: khóa ngoại trong cùng database · Liên kết service khác qua ID, không có FK xuyên database" style="text;html=1;align=left;fontSize=11;fontColor=#536A6E;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+<mxGeometry x="28" y="65" width="604" height="28" as="geometry"/>
+</mxCell>
+</root>
+</mxGraphModel>
+</diagram>
+</mxfile>

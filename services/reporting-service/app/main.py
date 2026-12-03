@@ -197,10 +197,10 @@ app = FastAPI(title="reporting-service", lifespan=lifespan)
 Instrumentator().instrument(app).expose(app)
 
 
-def manager(role: Annotated[str | None, Header(alias="X-User-Role")] = None) -> None:
-    if role not in {"admin", "manager"}:
+def admin(role: Annotated[str | None, Header(alias="X-User-Role")] = None) -> None:
+    if role != "admin":
         raise HTTPException(
-            403, {"code": "FORBIDDEN", "message": "Manager role required"}
+            403, {"code": "FORBIDDEN", "message": "Admin role required"}
         )
 
 
@@ -218,7 +218,7 @@ async def ready():
     return {"status": "ready"}
 
 
-@app.get("/reports/overview", dependencies=[Depends(manager)])
+@app.get("/reports/overview", dependencies=[Depends(admin)])
 async def overview(
     start: Annotated[date, Query()],
     end: Annotated[date, Query()],

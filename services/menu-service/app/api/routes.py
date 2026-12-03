@@ -39,12 +39,12 @@ def get_menu(session: Annotated[AsyncSession, Depends(get_session)]) -> Menu:
 
 
 MenuDep = Annotated[Menu, Depends(get_menu)]
-admin = Depends(require_roles("admin", "manager"))
-cashier = Depends(require_roles("admin", "cashier", "manager"))
+admin = Depends(require_roles("admin"))
+cashier = Depends(require_roles("admin", "cashier"))
 router = APIRouter(
     prefix="/menu",
     dependencies=[
-        Depends(require_roles("admin", "manager", "cashier", "waiter", "barista"))
+        Depends(require_roles("admin", "cashier", "waiter", "barista"))
     ],
 )
 guest_router = APIRouter()

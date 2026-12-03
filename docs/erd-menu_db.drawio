@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+<diagram id="erd-menu_db" name="erd-menu_db">
+<mxGraphModel dx="978" dy="382" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="978" pageHeight="382" background="#FFFFFF">
+<root>
+<mxCell id="0"/>
+<mxCell id="1" parent="0"/>
+<mxCell id="ent_categories" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="1">
+<mxGeometry x="28" y="104" width="286" height="112" as="geometry"/>
+</mxCell>
+<mxCell id="ent_categories_head" value="categories" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="ent_categories">
+<mxGeometry x="0" y="0" width="286" height="34" as="geometry"/>
+</mxCell>
+<mxCell id="ent_categories_body" value="PK id : uuid&#10;   name : varchar&#10;   sort_order : integer" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="ent_categories">
+<mxGeometry x="8" y="39" width="270" height="69" as="geometry"/>
+</mxCell>
+<mxCell id="ent_products" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="1">
+<mxGeometry x="346" y="104" width="286" height="212" as="geometry"/>
+</mxCell>
+<mxCell id="ent_products_head" value="products" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="ent_products">
+<mxGeometry x="0" y="0" width="286" height="34" as="geometry"/>
+</mxCell>
+<mxCell id="ent_products_body" value="PK id : uuid&#10;FK category_id : uuid&#10;   base_price : decimal&#10;   created_at : timestamptz&#10;   description : text&#10;   image_url : text&#10;   is_available : boolean&#10;   name : varchar" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="ent_products">
+<mxGeometry x="8" y="39" width="270" height="169" as="geometry"/>
+</mxCell>
+<mxCell id="ent_product_options" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#638B93;strokeWidth=1.4;" vertex="1" parent="1">
+<mxGeometry x="664" y="104" width="286" height="152" as="geometry"/>
+</mxCell>
+<mxCell id="ent_product_options_head" value="product_options" style="rounded=0;html=1;fillColor=#DDECEB;strokeColor=#638B93;fontColor=#163941;fontSize=14;fontStyle=1;" vertex="1" parent="ent_product_options">
+<mxGeometry x="0" y="0" width="286" height="34" as="geometry"/>
+</mxCell>
+<mxCell id="ent_product_options_body" value="PK id : uuid&#10;FK product_id : uuid&#10;   extra_price : decimal&#10;   name : varchar&#10;   type : enum" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=#223E44;fontSize=11;" vertex="1" parent="ent_product_options">
+<mxGeometry x="8" y="39" width="270" height="109" as="geometry"/>
+</mxCell>
+<mxCell id="fk_0" value="product_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=ERmany;endArrow=ERone;fontSize=10;labelBackgroundColor=#FFFFFF;labelPlacement=auto;" edge="1" parent="1" source="ent_product_options" target="ent_products">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="fk_1" value="category_id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#66848A;strokeWidth=1.5;startArrow=ERmany;endArrow=ERone;fontSize=10;labelBackgroundColor=#FFFFFF;labelPlacement=auto;" edge="1" parent="1" source="ent_products" target="ent_categories">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="title" value="ERD · menu_db" style="text;html=1;align=left;fontSize=22;fontStyle=1;fontColor=#173A43;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+<mxGeometry x="28" y="18" width="922" height="40" as="geometry"/>
+</mxCell>
+<mxCell id="note" value="PK: khóa chính · FK: khóa ngoại trong cùng database · Liên kết service khác qua ID, không có FK xuyên database" style="text;html=1;align=left;fontSize=11;fontColor=#536A6E;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+<mxGeometry x="28" y="65" width="922" height="28" as="geometry"/>
+</mxCell>
+</root>
+</mxGraphModel>
+</diagram>
+</mxfile>

@@ -14,7 +14,7 @@ export function Order({ id, table, user, revision, reload, notices, onAdd }) {
   const [dialog, setDialog] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const canPay = ['cashier', 'admin', 'manager'].includes(user.role);
+  const canPay = ['cashier', 'admin'].includes(user.role);
   async function mutate(path, method, body) {
     if (busy) return;
     setBusy(true);

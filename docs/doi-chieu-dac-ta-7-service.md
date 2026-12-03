@@ -18,7 +18,7 @@
 
 ## Reporting hiện có
 
-`GET /api/reports/overview?start=YYYY-MM-DD&end=YYYY-MM-DD` trả số đơn đã trả tiền, doanh thu thực thu, giá trị trung bình, doanh thu theo ngày, phương thức thanh toán, nguồn QR/POS, số đơn bị hủy/từ chối và top món. Ngày được tính theo giờ Việt Nam. Gateway yêu cầu JWT; backend chấp nhận vai trò `admin` hoặc `manager`.
+`GET /api/reports/overview?start=YYYY-MM-DD&end=YYYY-MM-DD` trả số đơn đã trả tiền, doanh thu thực thu, giá trị trung bình, doanh thu theo ngày, phương thức thanh toán, nguồn QR/POS, số đơn bị hủy/từ chối và top món. Ngày được tính theo giờ Việt Nam. Gateway yêu cầu JWT; backend chấp nhận vai trò `admin`.
 
 Reporting có `reporting_db` riêng và bảng `processed_events` để không tính trùng sự kiện. `payment.completed` là nguồn ghi nhận doanh thu; `order.status_changed` cấp tên món và trạng thái. Đơn bị hủy/chưa thanh toán không được tính doanh thu. Sự kiện được xử lý bất đồng bộ, vì vậy báo cáo có thể trễ ngắn sau thanh toán.
 

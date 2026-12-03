@@ -47,7 +47,7 @@ export function Floor({ user, tables, revision, reload, notices }) {
     sessionRevision + revision
   );
   const latestTablePayment = useData(
-    ['cashier', 'admin', 'manager'].includes(user.role) && table?.id ? table.id : null,
+    ['cashier', 'admin'].includes(user.role) && table?.id ? table.id : null,
     () => api('/table-payments/tables/' + table.id + '/latest'),
     revision
   );
@@ -70,7 +70,7 @@ export function Floor({ user, tables, revision, reload, notices }) {
       reload();
     } catch (e) { setSessionError(e.message); }
   }
-  const canOrder = ['cashier', 'waiter', 'manager'].includes(user.role);
+  const canOrder = ['cashier', 'waiter', 'admin'].includes(user.role);
   function openOrder(id) {
     setSelected(table.id);
     setOrderId(id);
@@ -231,7 +231,7 @@ export function Floor({ user, tables, revision, reload, notices }) {
           </div>
           {table && (
             <>
-              {['waiter', 'cashier', 'manager', 'admin'].includes(user.role) && (
+              {['waiter', 'cashier', 'admin'].includes(user.role) && (
                 <div className="session-controls">
                   <h3>QR của bàn</h3>
                   <img src={'/api/table-qr/' + table.id + '.svg'} alt={'QR gọi món của ' + table.name}
@@ -256,13 +256,13 @@ export function Floor({ user, tables, revision, reload, notices }) {
                   Gọi món
                 </button>
               )}
-              {['cashier', 'admin', 'manager'].includes(user.role) &&
+              {['cashier', 'admin'].includes(user.role) &&
                 active.some((order) => order.status === 'SERVED') && (
                   <button className="primary wide" onClick={() => setCheckout({ tableId: table.id, payment: null })}>
                     <ReceiptText size={17} /> Thanh toán toàn bàn
                   </button>
                 )}
-              {latestTablePayment.data && ['cashier', 'admin', 'manager'].includes(user.role) && (
+              {latestTablePayment.data && ['cashier', 'admin'].includes(user.role) && (
                 <button className="secondary wide" onClick={() => setCheckout({ tableId: table.id, payment: latestTablePayment.data })}>
                   <ReceiptText size={17} /> Xem hóa đơn bàn gần nhất
                 </button>
