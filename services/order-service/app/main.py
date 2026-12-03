@@ -9,7 +9,7 @@ from sqlalchemy import text
 from app.clients.menu import menu
 from app.services.orders import expire_pending, handle_order_event
 from app.api.metrics import router as metrics_router
-from app.api.routes import router
+from app.api.routes import router, guest_router
 from app.events.worker import work
 from app.core.broker import broker_connection
 from app.core.config import settings
@@ -41,6 +41,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title=settings.service_name, lifespan=lifespan)
 app.include_router(router)
+app.include_router(guest_router)
 configure_http(app)
 app.include_router(metrics_router)
 Instrumentator().instrument(app)

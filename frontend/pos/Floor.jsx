@@ -14,10 +14,14 @@ import { useData } from '../hooks';
 import { Badge, Empty, ErrorLine } from '../ui';
 import { Menu } from './Menu';
 import { Order } from './Order';
+import { TableCheckout } from './TableCheckout';
 import { TableEditor } from '../admin/TableEditor';
 
 export function Floor({ user, tables, revision, reload, notices }) {
   const [editTable, setEditTable] = useState(null);
+  const [sessionError, setSessionError] = useState('');
+  const [sessionRevision, setSessionRevision] = useState(0);
+  const [checkout, setCheckout] = useState(null);
   const [zone, setZone] = useState(''),
     [filter, setFilter] = useState(''),
     [selected, setSelected] = useState('');
@@ -37,7 +41,36 @@ export function Floor({ user, tables, revision, reload, notices }) {
     () => api('/orders?table_id=' + table.id),
     revision
   );
-  const canOrder = ['cashier', 'waiter'].includes(user.role);
+  const tableSession = useData(
+    table?.id,
+    () => api('/table-sessions/' + table.id + '/current'),
+    sessionRevision + revision
+  );
+  const latestTablePayment = useData(
+    ['cashier', 'admin', 'manager'].includes(user.role) && table?.id ? table.id : null,
+    () => api('/table-payments/tables/' + table.id + '/latest'),
+    revision
+  );
+  async function changeSession(action) {
+    setSessionError('');
+    try {
+      const result = await api('/table-sessions/' + table.id + '/' + action, {
+        method: 'POST',
+      });
+      setSessionRevision((n) => n + 1);
+      reload();
+    } catch (e) { setSessionError(e.message); }
+  }
+  async function decide(id, accept) {
+    setSessionError('');
+    try {
+      await api('/orders/' + id + '/decision', {
+        method: 'POST', body: { accept },
+      });
+      reload();
+    } catch (e) { setSessionError(e.message); }
+  }
+  const canOrder = ['cashier', 'waiter', 'manager'].includes(user.role);
   function openOrder(id) {
     setSelected(table.id);
     setOrderId(id);
@@ -198,6 +231,21 @@ export function Floor({ user, tables, revision, reload, notices }) {
           </div>
           {table && (
             <>
+              {['waiter', 'cashier', 'manager', 'admin'].includes(user.role) && (
+                <div className="session-controls">
+                  <h3>QR của bàn</h3>
+                  <img src={'/api/table-qr/' + table.id + '.svg'} alt={'QR gọi món của ' + table.name}
+                    style={{ width: 180, maxWidth: '100%' }} />
+                  <p>Khách quét QR để xem thực đơn và gửi yêu cầu gọi món.</p>
+                  <a href={'/api/table-qr/' + table.id + '.svg'}
+                    download={table.name + '-qr.svg'}>Tải QR cố định để in</a>
+                  {tableSession.data?.status === 'CHECKOUT' &&
+                    <p className="muted">Bàn đang thanh toán, tạm ngừng nhận món qua QR.</p>}
+                  {tableSession.data && <button className="secondary wide"
+                    onClick={() => changeSession('close')}>Đóng phiên bàn</button>}
+                  <ErrorLine text={sessionError || tableSession.error} />
+                </div>
+              )}
               {canOrder && (
                 <button
                   className="primary wide"
@@ -208,7 +256,27 @@ export function Floor({ user, tables, revision, reload, notices }) {
                   Gọi món
                 </button>
               )}
+              {['cashier', 'admin', 'manager'].includes(user.role) &&
+                active.some((order) => order.status === 'SERVED') && (
+                  <button className="primary wide" onClick={() => setCheckout({ tableId: table.id, payment: null })}>
+                    <ReceiptText size={17} /> Thanh toán toàn bàn
+                  </button>
+                )}
+              {latestTablePayment.data && ['cashier', 'admin', 'manager'].includes(user.role) && (
+                <button className="secondary wide" onClick={() => setCheckout({ tableId: table.id, payment: latestTablePayment.data })}>
+                  <ReceiptText size={17} /> Xem hóa đơn bàn gần nhất
+                </button>
+              )}
               <h3>Đơn tại bàn</h3>
+              {active.filter((o) => o.status === 'AWAITING_APPROVAL').map((o) => (
+                <div className="panel" key={'approval-' + o.id}>
+                  <b>Khách yêu cầu #{shortId(o.id)} · {money(o.subtotal)}</b>
+                  <div className="admin-row-actions">
+                    <button className="primary" onClick={() => decide(o.id, true)}>Xác nhận</button>
+                    <button className="secondary" onClick={() => decide(o.id, false)}>Từ chối</button>
+                  </div>
+                </div>
+              ))}
               {user.role === 'admin' && (
                 <button
                   className="secondary"
@@ -247,6 +315,10 @@ export function Floor({ user, tables, revision, reload, notices }) {
             reload();
           }}
         />
+      )}
+      {checkout && table?.id === checkout.tableId && (
+        <TableCheckout table={table} initialPayment={checkout.payment}
+          onClose={() => setCheckout(null)} reload={reload} />
       )}
     </>
   );

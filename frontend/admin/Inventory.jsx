@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowDownToLine, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, ClipboardCheck, Pencil, Plus, Trash2 } from 'lucide-react';
 import { api } from '../api';
 import { useData } from '../hooks';
 import { Empty, ErrorLine } from '../ui';
@@ -22,9 +22,7 @@ function IngredientEditor({ item, onDone, onClose }) {
       unit: textField(f, 'unit'),
       min_stock: textField(f, 'min_stock'),
     };
-    const stock = textField(f, 'stock_quantity');
-    if (!item.id || Number(stock) !== Number(item.stock_quantity))
-      body.stock_quantity = stock;
+    if (!item.id) body.stock_quantity = textField(f, 'stock_quantity');
     if (item.id) body.id = item.id;
     return api('/inventory/ingredients', {
       method: item.id ? 'PUT' : 'POST',
@@ -52,7 +50,7 @@ function IngredientEditor({ item, onDone, onClose }) {
         />
       </Field>
       <div className="admin-pair">
-        <Field label={item.id ? 'Tồn sau kiểm kê' : 'Tồn đầu kỳ'}>
+        {!item.id && <Field label="Tồn đầu kỳ">
           <input
             required
             name="stock_quantity"
@@ -61,7 +59,7 @@ function IngredientEditor({ item, onDone, onClose }) {
             step="0.001"
             defaultValue={item.stock_quantity ?? 0}
           />
-        </Field>
+        </Field>}
         <Field label="Ngưỡng cảnh báo">
           <input
             required
@@ -73,11 +71,7 @@ function IngredientEditor({ item, onDone, onClose }) {
           />
         </Field>
       </div>
-      {item.id && (
-        <small>
-          Khi nhận thêm hàng, dùng nút Nhập kho để cộng vào tồn hiện tại.
-        </small>
-      )}
+      {item.id && <small>Để cập nhật số lượng thực tế, dùng nút Kiểm kho.</small>}
     </EditDialog>
   );
 }
@@ -285,6 +279,112 @@ function Recipes({ ingredients, revision, refresh }) {
     </div>
   );
 }
+
+const movementLabels = {
+  import: 'Nhập kho',
+  consume: 'Tiêu hao theo công thức',
+  release: 'Hoàn kho',
+  adjust: 'Điều chỉnh kiểm kê',
+};
+
+function Movements({ ingredients, revision, refresh }) {
+  const [ingredientId, setIngredientId] = useState('');
+  const [kind, setKind] = useState('');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [page, setPage] = useState(1);
+  const params = new URLSearchParams({ page: String(page), page_size: '20' });
+  if (ingredientId) params.set('ingredient_id', ingredientId);
+  if (kind) params.set('type', kind);
+  if (start) params.set('start', start);
+  if (end) params.set('end', end);
+  const history = useData(
+    'inventory-movements-' + params,
+    () => api('/inventory/movements?' + params),
+    revision
+  );
+  const rows = history.data?.items || [];
+  const total = history.data?.total_count || 0;
+  const change = (setter) => (event) => {
+    setter(event.target.value);
+    setPage(1);
+  };
+  return (
+    <>
+      <div className="admin-tools movement-filters">
+        <Field label="Nguyên liệu">
+          <select value={ingredientId} onChange={change(setIngredientId)}>
+            <option value="">Tất cả</option>
+            {ingredients.map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Loại biến động">
+          <select value={kind} onChange={change(setKind)}>
+            <option value="">Tất cả</option>
+            {Object.entries(movementLabels).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Từ ngày">
+          <input type="date" value={start} onChange={change(setStart)} />
+        </Field>
+        <Field label="Đến ngày">
+          <input type="date" value={end} onChange={change(setEnd)} />
+        </Field>
+      </div>
+      <DataList request={history} empty={!rows.length} onRetry={refresh}>
+        {rows.map((entry) => (
+          <article className="admin-row stock-movement" key={entry.id}>
+            <div className="admin-name">
+              <b>{entry.ingredient_name}</b>
+              <small>{new Date(entry.created_at).toLocaleString('vi-VN')}</small>
+            </div>
+            <span>{movementLabels[entry.type]}</span>
+            <strong className={Number(entry.delta) < 0 ? 'movement-out' : 'movement-in'}>
+              {entry.delta === null ? '± ' : Number(entry.delta) > 0 ? '+ ' : '− '}
+              {fmt.format(entry.quantity)} {entry.unit}
+            </strong>
+            <small>{entry.ref ? 'Đơn #' + entry.ref.slice(0, 8).toUpperCase() :
+              entry.delta === null ? 'Điều chỉnh cũ, chưa rõ chiều' : 'Thao tác tại kho'}</small>
+          </article>
+        ))}
+      </DataList>
+      {!!history.data && <div className="admin-tools movement-pages">
+        <small>{total} lần biến động · Trang {page}/{Math.max(1, Math.ceil(total / 20))}</small>
+        <button className="secondary" disabled={page <= 1}
+          onClick={() => setPage((old) => old - 1)}>Trang trước</button>
+        <button className="secondary" disabled={page * 20 >= total}
+          onClick={() => setPage((old) => old + 1)}>Trang sau</button>
+      </div>}
+    </>
+  );
+}
+
+function Counts({ revision, refresh }) {
+  const history = useData('inventory-counts', () => api('/inventory/counts'), revision);
+  return (
+    <DataList request={history} empty={!history.data?.length} onRetry={refresh}>
+      {history.data?.map((entry) => (
+        <article className="admin-row stock-movement" key={entry.id}>
+          <div className="admin-name">
+            <b>{entry.ingredient_name}</b>
+            <small>{new Date(entry.created_at).toLocaleString('vi-VN')}</small>
+          </div>
+          <span>Sổ sách {fmt.format(entry.expected_quantity)} {entry.unit}</span>
+          <strong>Thực đếm {fmt.format(entry.actual_quantity)} {entry.unit}</strong>
+          <span className={Number(entry.variance) < 0 ? 'movement-out' : 'movement-in'}>
+            Chênh lệch {Number(entry.variance) > 0 ? '+' : ''}{fmt.format(entry.variance)} {entry.unit}
+          </span>
+          <small>{entry.note || 'Không có ghi chú'}</small>
+        </article>
+      ))}
+    </DataList>
+  );
+}
+
 export function Inventory({ revision, reload }) {
   const [tab, setTab] = useState('all'),
     [query, setQuery] = useState(''),
@@ -313,7 +413,7 @@ export function Inventory({ revision, reload }) {
     <section className="admin-page">
       <AdminHeader
         title="Kho nguyên liệu"
-        description="Kiểm tra lượng tồn, nhập hàng và quản lý định lượng từng món."
+        description="Theo dõi tồn theo công thức, nhập hàng và kiểm đếm số thực tế."
         action="Thêm nguyên liệu"
         onAction={() => setEdit({ kind: 'edit', item: {} })}
       />
@@ -322,6 +422,8 @@ export function Inventory({ revision, reload }) {
           {[
             ['all', 'Nguyên liệu'],
             ['low', 'Sắp hết'],
+            ['movements', 'Lịch sử nhập xuất'],
+            ['counts', 'Lịch sử kiểm kho'],
             ['recipes', 'Công thức món'],
           ].map(([v, n]) => (
             <button
@@ -336,7 +438,11 @@ export function Inventory({ revision, reload }) {
             </button>
           ))}
         </div>
-        {tab === 'recipes' ? (
+        {tab === 'counts' ? (
+          <Counts revision={revision} refresh={reload} />
+        ) : tab === 'movements' ? (
+          <Movements ingredients={items.data || []} revision={revision} refresh={reload} />
+        ) : tab === 'recipes' ? (
           <>
             <ErrorLine text={items.error} />
             <Recipes
@@ -361,18 +467,28 @@ export function Inventory({ revision, reload }) {
                   <div className="admin-name">
                     <b>{i.name}</b>
                     <small>
-                      Ngưỡng {fmt.format(i.min_stock)} {i.unit}
+                      Tồn sổ sách {fmt.format(i.stock_quantity)} {i.unit} · Đã giữ{' '}
+                      {fmt.format(i.reserved_quantity || 0)} {i.unit} · Ngưỡng{' '}
+                      {fmt.format(i.min_stock)} {i.unit}
                     </small>
                   </div>
                   <strong>
-                    {fmt.format(i.stock_quantity)} {i.unit}
+                    Khả dụng {fmt.format(i.available_quantity ?? Number(i.stock_quantity) - Number(i.reserved_quantity || 0))} {i.unit}
                   </strong>
                   <Status
-                    on={Number(i.stock_quantity) > Number(i.min_stock)}
+                    on={Number(i.available_quantity ?? Number(i.stock_quantity) - Number(i.reserved_quantity || 0)) > Number(i.min_stock)}
                     yes="Đủ kho"
                     no="Sắp hết"
                   />
                   <div className="admin-row-actions">
+                    <button
+                      className="secondary small-btn"
+                      aria-label={'Kiểm kho ' + i.name}
+                      onClick={() => setEdit({ kind: 'count', item: i })}
+                    >
+                      <ClipboardCheck size={15} />
+                      Kiểm kho
+                    </button>
                     <button
                       className="secondary small-btn"
                       aria-label={'Nhập kho ' + i.name}
@@ -434,6 +550,29 @@ export function Inventory({ revision, reload }) {
               required
               autoFocus
             />
+          </Field>
+        </EditDialog>
+      )}
+      {edit?.kind === 'count' && (
+        <EditDialog
+          title={'Kiểm kho · ' + edit.item.name}
+          submit="Ghi nhận thực đếm"
+          onClose={() => setEdit(null)}
+          onSave={(f) => api('/inventory/ingredients/' + edit.item.id + '/count', {
+            method: 'POST',
+            body: {
+              actual_quantity: textField(f, 'actual_quantity'),
+              note: textField(f, 'note') || null,
+            },
+          })}
+          onDone={(entry) => done('Đã kiểm kho ' + entry.ingredient_name + '. Chênh lệch ' + fmt.format(entry.variance) + ' ' + entry.unit + '.')}
+        >
+          <p>Sổ sách hiện tại: {fmt.format(edit.item.stock_quantity)} {edit.item.unit}. Số này đã tính lượng dùng theo công thức; hãy nhập số còn lại đếm được.</p>
+          <Field label={'Số thực đếm (' + edit.item.unit + ')'}>
+            <input name="actual_quantity" type="number" min="0" step="0.001" required autoFocus />
+          </Field>
+          <Field label="Ghi chú chênh lệch (hỏng, đổ vỡ, hao hụt…)">
+            <input name="note" maxLength={500} />
           </Field>
         </EditDialog>
       )}

@@ -119,6 +119,15 @@ export async function api(path, options) {
     return request(path, options, token);
   }
 }
+export async function guestApi(path, options = {}, guestToken) {
+  return request(path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      ...(guestToken ? { 'X-Guest-Token': guestToken } : {}),
+    },
+  });
+}
 export async function login(username, password) {
   const tokens = await request('/auth/login', {
     method: 'POST',
@@ -143,8 +152,10 @@ export const roleNames = {
   cashier: 'Thu ngân',
   waiter: 'Phục vụ',
   barista: 'Pha chế',
+  manager: 'Quản lý',
 };
 export const states = {
+  AWAITING_APPROVAL: 'Chờ phục vụ xác nhận',
   PENDING: 'Đang kiểm tra kho',
   CONFIRMED: 'Chờ pha',
   PREPARING: 'Đang pha',

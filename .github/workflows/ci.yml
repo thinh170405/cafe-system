@@ -12,6 +12,7 @@ jobs:
       - run: ruff check . && ruff format --check .
       - run: python -m locust -f tests/load/locustfile.py --list
       - run: cp .env.example .env
+      - run: sed -i 's/DEMO_QR_ENABLED=false/DEMO_QR_ENABLED=true/' .env
       - run: docker compose up --build -d --wait
       - run: docker compose exec -T auth-service python -m pytest -q
       - run: docker compose exec -T menu-service python -m pytest -q

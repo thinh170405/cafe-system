@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, model_validator
 
 TableStatus = Literal["free", "occupied", "reserved"]
 OrderStatus = Literal[
+    "AWAITING_APPROVAL",
     "PENDING",
     "CONFIRMED",
     "PREPARING",
@@ -32,6 +33,7 @@ class TablePatch(BaseModel):
 
 class TableView(TableData):
     id: UUID
+    checkout_locked: bool = False
 
 
 class ItemInput(BaseModel):
@@ -79,6 +81,8 @@ class OrderSummary(BaseModel):
     subtotal: Decimal
     note: str | None
     created_by: UUID
+    source: Literal["STAFF", "QR"] = "STAFF"
+    table_session_id: UUID | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -88,5 +92,20 @@ class OrderView(OrderSummary):
     item_changes: list[ChangeView]
 
 
+class TableBill(BaseModel):
+    table_id: UUID
+    orders: list[OrderView]
+    total: Decimal
+    checkout_locked: bool
+
+
 class StatusInput(BaseModel):
     status: OrderStatus
+
+
+class GuestDecision(BaseModel):
+    accept: bool
+
+
+class QuantityPatch(BaseModel):
+    quantity: int = Field(ge=0, le=1000)

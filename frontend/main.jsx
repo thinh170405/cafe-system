@@ -10,6 +10,7 @@ import {
   BookOpen,
   Users,
   Package,
+  ChartNoAxesCombined,
 } from 'lucide-react';
 import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 import '@fontsource/be-vietnam-pro/latin-400.css';
@@ -27,27 +28,33 @@ import { Bar } from './bar/Bar';
 import { Catalog } from './admin/Catalog';
 import { Staff } from './admin/Staff';
 import { Inventory } from './admin/Inventory';
+import { Guest } from './guest/Guest';
+import { Reports } from './admin/Reports';
+import { isFixtureTable } from './demoData';
 import './admin/admin.css';
 
 function Workspace({ user, logout }) {
   const isBar = user.role === 'barista';
   const canViewHistory = ['cashier', 'admin'].includes(user.role);
   const isAdmin = user.role === 'admin';
-  const [page, setPage] = useState(isAdmin ? 'catalog' : 'work');
+  const canManage = ['admin', 'manager'].includes(user.role);
+  const [page, setPage] = useState(canManage ? 'catalog' : 'work');
   const { revision, reload, notices, live } = useFeed(isBar ? 'bar' : 'floor');
   const tables = useData('tables', () => api('/tables'), revision);
+  const visibleTables = tables.data?.filter((table) => !isFixtureTable(table));
   const name = isBar ? 'Quầy pha chế' : 'Sơ đồ bàn';
   const WorkIcon = isBar ? Coffee : LayoutGrid;
   return (
     <div className="workspace">
-      <aside className={'sidebar' + (isAdmin ? ' admin-sidebar' : '')}>
+      <aside className={'sidebar' + (canManage ? ' admin-sidebar' : '')}>
         <Brand />
         <nav aria-label="Điều hướng">
-          {isAdmin &&
+          {canManage &&
             [
               ['catalog', 'Quản lý món', BookOpen],
-              ['staff', 'Nhân viên', Users],
+              ...(isAdmin ? [['staff', 'Nhân viên', Users]] : []),
               ['stock', 'Kho', Package],
+              ['reports', 'Báo cáo', ChartNoAxesCombined],
             ].map(([key, label, Icon]) => (
               <button
                 key={key}
@@ -101,6 +108,7 @@ function Workspace({ user, logout }) {
                   catalog: 'Quản lý món',
                   staff: 'Nhân viên',
                   stock: 'Kho nguyên liệu',
+                  reports: 'Báo cáo',
                 }[page]
               }
             </strong>
@@ -120,23 +128,24 @@ function Workspace({ user, logout }) {
           </div>
         </header>
         <main className="content">
-          {isAdmin && page === 'catalog' && <Catalog />}
+          {canManage && page === 'catalog' && <Catalog />}
           {isAdmin && page === 'staff' && <Staff user={user} logout={logout} />}
-          {isAdmin && page === 'stock' && (
+          {canManage && page === 'stock' && (
             <Inventory revision={revision} reload={reload} />
           )}
+          {canManage && page === 'reports' && <Reports />}
           {page === 'work' && <ErrorLine text={tables.error} />}
           <div hidden={page !== 'work'}>
             {isBar ? (
               <Bar
-                tables={tables.data || []}
+                tables={visibleTables || []}
                 revision={revision}
                 reload={reload}
               />
             ) : (
               <Floor
                 user={user}
-                tables={tables.data}
+                tables={visibleTables}
                 revision={revision}
                 reload={reload}
                 notices={notices}
@@ -183,6 +192,7 @@ function Workspace({ user, logout }) {
   );
 }
 function App() {
+  const guestTableId = /^\/table\/([0-9a-fA-F-]{36})\/?$/.exec(window.location.pathname)?.[1];
   const [user, setUser] = useState(null),
     [starting, setStarting] = useState(!!session()),
     [error, setError] = useState('');
@@ -221,6 +231,7 @@ function App() {
         user.role === 'barista' ? '/bar' : '/pos'
       );
   }, [user]);
+  if (guestTableId) return <Guest tableId={guestTableId} />;
   if (starting)
     return (
       <div className="boot">
@@ -233,6 +244,7 @@ function App() {
       key={user.id}
       user={user}
       logout={() => {
+        api('/auth/logout', { method: 'POST' }).catch(() => {});
         setSession(null);
         setUser(null);
         history.replaceState(null, '', '/');

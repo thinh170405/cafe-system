@@ -26,4 +26,4 @@ def require_roles(*roles: str) -> Callable[..., None]:
     return check
 
 
-all_roles = ("admin", "cashier", "waiter", "barista")
+all_roles = ("admin", "manager", "cashier", "waiter", "barista")

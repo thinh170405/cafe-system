@@ -40,6 +40,11 @@ def merchant(monkeypatch: pytest.MonkeyPatch) -> str:
     monkeypatch.setattr(settings, "vnpay_hash_secret", SecretStr(key))
     monkeypatch.setattr(
         settings,
+        "vnpay_pay_url",
+        HttpUrl("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"),
+    )
+    monkeypatch.setattr(
+        settings,
         "vnpay_return_url",
         HttpUrl("https://merchant.example/api/payments/vnpay/return"),
     )
@@ -54,10 +59,8 @@ def test_checkout_signature_amount_and_validity(merchant: str) -> None:
     assert digest == mac(merchant, encoded)
     fields = dict(parse_qsl(encoded))
     assert fields["vnp_Amount"] == "2900000" and fields["vnp_TxnRef"] == ref.hex
-    assert (
-        fields["vnp_BankCode"] == "VNPAYQR"
-        and fields["vnp_ExpireDate"] > fields["vnp_CreateDate"]
-    )
+    assert "vnp_BankCode" not in fields
+    assert fields["vnp_ExpireDate"] > fields["vnp_CreateDate"]
 
 
 @pytest.mark.integration

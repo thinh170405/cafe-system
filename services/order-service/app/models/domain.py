@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     Enum,
@@ -21,6 +22,7 @@ tables = Table(
     Column("id", Uuid, primary_key=True),
     Column("name", String(100), unique=True, nullable=False),
     Column("zone", String(100), nullable=False),
+    Column("checkout_locked", Boolean, nullable=False, server_default="false"),
     Column(
         "status",
         Enum("free", "occupied", "reserved", name="table_status"),
@@ -36,6 +38,7 @@ orders = Table(
         "status",
         Enum(
             "PENDING",
+            "AWAITING_APPROVAL",
             "CONFIRMED",
             "PREPARING",
             "READY",
@@ -51,6 +54,10 @@ orders = Table(
     Column("subtotal", Numeric(16, 2), nullable=False),
     Column("note", Text),
     Column("created_by", Uuid, nullable=False),
+    Column("source", String(10), nullable=False, server_default="STAFF"),
+    Column("table_session_id", Uuid),
+    Column("request_key", String(100), unique=True),
+    Column("request_hash", String(64)),
     Column(
         "created_at", DateTime(timezone=True), server_default=func.now(), nullable=False
     ),

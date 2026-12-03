@@ -11,7 +11,7 @@ services:
       traefik.enable: 'true'
       traefik.http.services.frontend.loadbalancer.server.port: '8080'
       traefik.http.routers.frontend.entrypoints: web
-      traefik.http.routers.frontend.rule: Path(`/`) || Path(`/pos`) || Path(`/bar`) || PathPrefix(`/assets/`) || Path(`/cup.svg`) || Path(`/coffeehouse.jpg`)
+      traefik.http.routers.frontend.rule: Path(`/`) || Path(`/pos`) || Path(`/bar`) || PathPrefix(`/table/`) || PathPrefix(`/assets/`) || Path(`/cup.svg`) || Path(`/coffeehouse.jpg`)
       traefik.http.routers.frontend.priority: '1'
   gateway:
     image: traefik:v3.6.1
@@ -113,7 +113,7 @@ services:
       traefik.http.routers.auth-public.service: auth
       traefik.http.routers.auth-public.entrypoints: web
       traefik.http.routers.auth-public.middlewares: strip-api@file
-      traefik.http.routers.auth-protected.rule: Path(`/api/auth/me`) || Path(`/api/users`)
+      traefik.http.routers.auth-protected.rule: Path(`/api/auth/me`) || Path(`/api/auth/logout`) || Path(`/api/users`)
         || PathPrefix(`/api/users/`)
       traefik.http.routers.auth-protected.service: auth
       traefik.http.routers.auth-protected.entrypoints: web
@@ -152,6 +152,10 @@ services:
       traefik.http.routers.menu.service: menu
       traefik.http.routers.menu.entrypoints: web
       traefik.http.routers.menu.middlewares: jwt-auth@docker,strip-api@file
+      traefik.http.routers.menu-guest.rule: PathPrefix(`/api/guest/menu/`)
+      traefik.http.routers.menu-guest.service: menu
+      traefik.http.routers.menu-guest.entrypoints: web
+      traefik.http.routers.menu-guest.middlewares: strip-api@file
   prometheus:
     image: prom/prometheus
     ports:
@@ -217,6 +221,10 @@ services:
       traefik.http.routers.order.service: order
       traefik.http.routers.order.entrypoints: web
       traefik.http.routers.order.middlewares: jwt-auth@docker,strip-api@file
+      traefik.http.routers.order-guest.rule: PathPrefix(`/api/guest/orders`)
+      traefik.http.routers.order-guest.service: order
+      traefik.http.routers.order-guest.entrypoints: web
+      traefik.http.routers.order-guest.middlewares: strip-api@file
   inventory-service:
     build: ./services/inventory-service
     env_file: .env
@@ -279,7 +287,8 @@ services:
       traefik.enable: 'true'
       traefik.http.services.payment.loadbalancer.server.port: '8000'
       traefik.http.routers.payment.rule: Path(`/api/payments`) || PathPrefix(`/api/payments/`)
-        || PathPrefix(`/api/invoices/`)
+        || PathPrefix(`/api/invoices/`) || Path(`/api/table-payments`)
+        || PathPrefix(`/api/table-payments/`) || PathPrefix(`/api/table-invoices/`)
       traefik.http.routers.payment.service: payment
       traefik.http.routers.payment.entrypoints: web
       traefik.http.routers.payment.middlewares: jwt-auth@docker,strip-api@file
@@ -326,6 +335,71 @@ services:
       traefik.http.routers.notification-public.entrypoints: web
       traefik.http.routers.notification-public.middlewares: strip-api@file
       traefik.http.routers.notification-public.priority: '20'
+  reporting-service:
+    build: ./services/reporting-service
+    env_file: .env
+    environment:
+      SERVICE_NAME: reporting-service
+      DATABASE_NAME: reporting_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.reporting.loadbalancer.server.port: '8000'
+      traefik.http.routers.reporting.rule: Path(`/api/reports/overview`)
+      traefik.http.routers.reporting.service: reporting
+      traefik.http.routers.reporting.entrypoints: web
+      traefik.http.routers.reporting.middlewares: jwt-auth@docker,strip-api@file
+  table-service:
+    build: ./services/table-service
+    env_file: .env
+    environment:
+      SERVICE_NAME: table-service
+      DATABASE_NAME: table_db
+      ORDER_SERVICE_URL: http://order-service:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/health/ready', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    labels:
+      traefik.enable: 'true'
+      traefik.http.services.table-session.loadbalancer.server.port: '8000'
+      traefik.http.routers.table-guest.rule: PathRegexp(`^/api/table-sessions/[0-9a-fA-F-]{36}/guest$`)
+      traefik.http.routers.table-guest.service: table-session
+      traefik.http.routers.table-guest.entrypoints: web
+      traefik.http.routers.table-guest.middlewares: strip-api@file
+      traefik.http.routers.table-guest.priority: '20'
+      traefik.http.routers.table-public.rule: PathRegexp(`^/api/table-sessions/[0-9a-fA-F-]{36}/public$`)
+      traefik.http.routers.table-public.service: table-session
+      traefik.http.routers.table-public.entrypoints: web
+      traefik.http.routers.table-public.middlewares: strip-api@file
+      traefik.http.routers.table-public.priority: '20'
+      traefik.http.routers.table-qr.rule: PathRegexp(`^/api/table-qr/[0-9a-fA-F-]{36}\.svg$`)
+      traefik.http.routers.table-qr.service: table-session
+      traefik.http.routers.table-qr.entrypoints: web
+      traefik.http.routers.table-qr.middlewares: strip-api@file
+      traefik.http.routers.table-qr.priority: '20'
+      traefik.http.routers.table-staff.rule: PathPrefix(`/api/table-sessions/`)
+      traefik.http.routers.table-staff.service: table-session
+      traefik.http.routers.table-staff.entrypoints: web
+      traefik.http.routers.table-staff.middlewares: jwt-auth@docker,strip-api@file
+      traefik.http.routers.table-staff.priority: '10'
 volumes:
   pgdata: {}
 networks:

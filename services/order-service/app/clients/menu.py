@@ -108,7 +108,7 @@ class MenuClient:
                     self.probing = False
 
     async def start(self) -> None:
-        self.client = httpx.AsyncClient(base_url=settings.menu_service_url, timeout=1.5)
+        self.client = httpx.AsyncClient(base_url=settings.menu_service_url, timeout=3)
 
     async def close(self) -> None:
         if self.client is not None:

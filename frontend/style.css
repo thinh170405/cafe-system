@@ -1323,3 +1323,30 @@ dialog fieldset {
     transition: none !important;
   }
 }
+.guest-page { max-width: 900px; margin: 0 auto; padding: 24px; }
+.guest-search { margin: 18px 0; }
+.guest-search input { width: 100%; }
+.guest-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(190px,1fr)); gap: 12px; }
+.guest-product.panel { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.guest-product .product-photo { aspect-ratio: 4/3; height: auto; }
+.guest-product-details { display: flex; flex: 1; flex-direction: column; gap: 5px; padding: 12px; }
+.guest-product-details small { color: var(--muted); }
+.guest-product-details h3 { margin: 0; font-size: 17px; }
+.guest-product-details p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.guest-product-details b { margin-top: auto; }
+.guest-product > button { margin: 0 12px 12px; }
+.guest-cart-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #ddd; }
+.guest-cart-line label { display: flex; align-items: center; gap: 4px; }
+.guest-cart-line input[type=number] { width: 70px; }
+.session-controls { margin-bottom: 16px; padding: 12px; border: 1px solid #ddd; border-radius: 12px; }
+.vnpay-checkout-qr { display: grid; justify-items: center; gap: 12px; margin: 16px 0; text-align: center; }
+.vnpay-checkout-qr svg { display: block; width: min(100%, 280px); height: auto; background: white; border: 1px solid var(--line); border-radius: 12px; }
+.vnpay-checkout-qr figcaption { max-width: 32ch; color: var(--muted); font-size: 13px; line-height: 1.5; }
+@media (max-width: 650px) {
+  .guest-page { padding: 16px 12px 32px; }
+  .guest-page h1 { font-size: 30px; }
+  .guest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .guest-product-details { padding: 9px; }
+  .guest-product-details h3 { font-size: 14px; }
+  .guest-product > button { margin: 0 9px 9px; }
+}

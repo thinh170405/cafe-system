@@ -13,10 +13,37 @@ GROUPS = {
         "Cà phê sữa": 29000,
         "Bạc xỉu": 32000,
         "Cappuccino": 45000,
+        "Cà phê đá": 27000,
+        "Latte nóng": 45000,
+        "Cà phê muối": 39000,
+        "Cold brew ủ lạnh": 42000,
+        "Espresso": 35000,
     },
-    "Trà": {"Trà đào": 39000, "Trà vải": 39000},
-    "Sinh tố": {"Sinh tố bơ": 49000},
-    "Bánh": {"Bánh tiramisu": 52000},
+    "Trà": {
+        "Trà đào": 39000,
+        "Trà vải": 39000,
+        "Trà đào cam sả": 45000,
+        "Trà vải hoa nhài": 43000,
+    },
+    "Sinh tố": {
+        "Sinh tố bơ": 49000,
+        "Sinh tố bơ sữa chua": 55000,
+        "Sinh tố chuối cacao": 49000,
+        "Sinh tố dâu": 52000,
+        "Sinh tố xoài": 52000,
+    },
+    "Nước đặc biệt": {
+        "Chocolate đá xay": 59000,
+        "Nước ép cam tươi": 45000,
+        "Soda chanh dây mật ong": 49000,
+        "Soda việt quất bạc hà": 52000,
+        "Cà phê socola anh đào": 59000,
+    },
+    "Bánh": {
+        "Bánh tiramisu": 52000,
+        "Bánh tiramisu cacao": 56000,
+        "Bánh táo mini kem vani": 55000,
+    },
 }
 
 
@@ -61,7 +88,7 @@ def seed(client: httpx.Client) -> None:
         row["name"]: row["id"] for row in request("GET", "/menu/categories").json()
     }
     products = {
-        (row["category_id"], row["name"])
+        (row["category_id"], row["name"]): row
         for row in request("GET", "/menu/products").json()
     }
     for order, (category, items) in enumerate(GROUPS.items(), start=1):
@@ -71,7 +98,8 @@ def seed(client: httpx.Client) -> None:
                 "POST", "/menu/categories", json={"name": category, "sort_order": order}
             ).json()["id"]
         for name, price in items.items():
-            if (category_id, name) not in products:
+            current = products.get((category_id, name))
+            if current is None:
                 request(
                     "POST",
                     "/menu/products",
@@ -79,6 +107,32 @@ def seed(client: httpx.Client) -> None:
                         "category_id": category_id,
                         "name": name,
                         "base_price": price,
+                        "image_url": photos[name],
+                    },
+                )
+            elif (
+                name in photos
+                and current.get("image_url") != photos[name]
+                and (
+                    not current.get("image_url")
+                    or current["image_url"].startswith("/assets/menu/")
+                )
+            ):
+                request(
+                    "PUT",
+                    f"/menu/products/{current['id']}",
+                    json={
+                        **{
+                            key: current[key]
+                            for key in (
+                                "category_id",
+                                "name",
+                                "description",
+                                "base_price",
+                                "is_available",
+                                "options",
+                            )
+                        },
                         "image_url": photos[name],
                     },
                 )

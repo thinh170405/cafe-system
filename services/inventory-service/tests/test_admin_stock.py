@@ -25,3 +25,16 @@ async def test_edit_threshold_preserves_intervening_stock_import() -> None:
         counted = metadata.model_copy(update={"stock_quantity": Decimal("0")})
         zeroed = await stock.save_ingredient(counted, row["id"])
         assert zeroed["stock_quantity"] == 0
+        history, total = await stock.movement_history(
+            row["id"], None, None, None, 1, 20
+        )
+        assert total == 3
+        assert {(entry["type"], entry["delta"]) for entry in history} == {
+            ("adjust", Decimal("5")),
+            ("import", Decimal("1.25")),
+            ("adjust", Decimal("-6.25")),
+        }
+        imports, count = await stock.movement_history(
+            row["id"], "import", None, None, 1, 1
+        )
+        assert count == 1 and len(imports) == 1

@@ -8,11 +8,12 @@
     "build": "vite build"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "lucide-react": "^0.468.0",
     "@fontsource/be-vietnam-pro": "^5.2.0",
-    "@fontsource/playfair-display": "^5.2.0"
+    "@fontsource/playfair-display": "^5.2.0",
+    "lucide-react": "^0.468.0",
+    "qrcode.react": "4.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "vite": "^7.2.0"

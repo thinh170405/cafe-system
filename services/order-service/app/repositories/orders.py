@@ -24,12 +24,19 @@ class OrderRepository(Store):
         )
         return {row["status"]: row["count"] for row in rows}
 
-    async def list_orders(self, status: str | None, table_id: UUID | None) -> list[Row]:
+    async def list_orders(
+        self,
+        status: str | None,
+        table_id: UUID | None,
+        table_session_id: UUID | None = None,
+    ) -> list[Row]:
         query = select(orders).order_by(orders.c.created_at.desc(), orders.c.id)
         if status is not None:
             query = query.where(orders.c.status == status)
         if table_id is not None:
             query = query.where(orders.c.table_id == table_id)
+        if table_session_id is not None:
+            query = query.where(orders.c.table_session_id == table_session_id)
         return await self.rows(query)
 
     async def list_tables(self) -> list[Row]:

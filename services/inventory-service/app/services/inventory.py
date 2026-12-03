@@ -1,6 +1,8 @@
 from collections import defaultdict
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -18,7 +20,15 @@ from app.models.domain import (
 )
 from app.repositories.inventory import InventoryRepository
 from app.repositories.store import Row, Store
-from app.schemas.domain import Demand, IngredientData, RecipeData, RecipeView
+from app.schemas.domain import (
+    Demand,
+    IngredientData,
+    RecipeData,
+    RecipeView,
+    StockCountData,
+)
+
+VIETNAM = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
 class Inventory:
@@ -27,6 +37,25 @@ class Inventory:
 
     async def list_ingredients(self, low: bool = False) -> list[Row]:
         return await self.repo.list_ingredients(low)
+
+    async def movement_history(
+        self,
+        ingredient_id: UUID | None,
+        kind: str | None,
+        start: date | None,
+        end: date | None,
+        page: int,
+        page_size: int,
+    ) -> tuple[list[Row], int]:
+        from_time = datetime.combine(start, time.min, VIETNAM) if start else None
+        to_time = (
+            datetime.combine(end + timedelta(days=1), time.min, VIETNAM)
+            if end
+            else None
+        )
+        return await self.repo.movement_history(
+            ingredient_id, kind, from_time, to_time, page, page_size
+        )
 
     async def ingredient(self, key: UUID, lock: bool = False) -> Row:
         row = await self.repo.ingredient(key, lock)
@@ -39,13 +68,20 @@ class Inventory:
     ) -> Row:
         values = data.model_dump(exclude={"id"}, exclude_unset=key is not None)
         if key is None:
-            statement = ingredients.insert().values(id=uuid4(), **values)
+            initial_stock = values["stock_quantity"]
+            statement = ingredients.insert().values(
+                id=uuid4(), **{**values, "stock_quantity": Decimal(0)}
+            )
         else:
             old = await self.ingredient(key, True)
-            movement = (
-                values.get("stock_quantity", old["stock_quantity"])
-                - old["stock_quantity"]
-            )
+            target_stock = values.get("stock_quantity", old["stock_quantity"])
+            if target_stock < old["reserved_quantity"]:
+                raise failure(
+                    409,
+                    "STOCK_BELOW_RESERVED",
+                    "Physical stock cannot be lower than the quantity held for orders",
+                )
+            movement = target_stock - old["stock_quantity"]
             if movement:
                 await self.repo.move(key, movement, "adjust")
             statement = (
@@ -54,6 +90,8 @@ class Inventory:
         try:
             row = await self.repo.one(statement.returning(ingredients))
             assert row is not None
+            if key is None and initial_stock:
+                row = await self.repo.move(row["id"], initial_stock, "adjust")
             return row
         except IntegrityError as exc:
             raise failure(
@@ -63,6 +101,19 @@ class Inventory:
     async def import_stock(self, key: UUID, quantity: Decimal) -> Row:
         await self.ingredient(key, True)
         return await self.repo.move(key, quantity, "import")
+
+    async def count_stock(self, key: UUID, data: StockCountData, actor_id: UUID) -> Row:
+        current = await self.ingredient(key, True)
+        return await self.repo.record_count(
+            key,
+            current["stock_quantity"],
+            data.actual_quantity,
+            data.note,
+            actor_id,
+        )
+
+    async def count_history(self, ingredient_id: UUID | None = None) -> list[Row]:
+        return await self.repo.count_history(ingredient_id)
 
     async def recipe(self, key: UUID) -> RecipeView:
         rows = await self.repo.products_recipes({key})
@@ -139,10 +190,10 @@ class Inventory:
                 "ingredient_id": str(row["id"]),
                 "name": row["name"],
                 "required": str(required[row["id"]]),
-                "available": str(row["stock_quantity"]),
+                "available": str(row["stock_quantity"] - row["reserved_quantity"]),
             }
             for row in stock
-            if row["stock_quantity"] < required[row["id"]]
+            if row["stock_quantity"] - row["reserved_quantity"] < required[row["id"]]
         ]
         if missing:
             await enqueue(
@@ -159,23 +210,28 @@ class Inventory:
                     id=reservation_id,
                     order_id=demand.order_id,
                     status="reserved",
+                    legacy_deducted=False,
                 )
             )
         for row in stock:
             ingredient_id = row["id"]
             amount = required[ingredient_id]
-            updated = await self.repo.move(
-                ingredient_id, -amount, "consume", demand.order_id
-            )
+            if existing is not None and existing["legacy_deducted"]:
+                updated = await self.repo.move(
+                    ingredient_id, -amount, "consume", demand.order_id
+                )
+            else:
+                updated = await self.repo.hold(ingredient_id, amount)
             await self.repo.reserve_amount(reservation_id, ingredient_id, amount)
-            if updated["stock_quantity"] <= updated["min_stock"]:
+            available = updated["stock_quantity"] - updated["reserved_quantity"]
+            if available <= updated["min_stock"]:
                 await enqueue(
                     self.repo,
                     "stock.low",
                     {
                         "ingredient_id": str(ingredient_id),
                         "name": row["name"],
-                        "stock_quantity": str(updated["stock_quantity"]),
+                        "stock_quantity": str(available),
                         "min_stock": str(updated["min_stock"]),
                     },
                 )
@@ -214,9 +270,12 @@ class Inventory:
         rows = await self.repo.reserved_rows(reservation["id"])
         await self.repo.lock_ingredients({row["ingredient_id"] for row in rows})
         for row in rows:
-            await self.repo.move(
-                row["ingredient_id"], row["quantity"], "release", order_id
-            )
+            if reservation["legacy_deducted"]:
+                await self.repo.move(
+                    row["ingredient_id"], row["quantity"], "release", order_id
+                )
+            else:
+                await self.repo.unhold(row["ingredient_id"], row["quantity"])
         await self.repo.execute(
             update(reservations)
             .where(
@@ -225,10 +284,35 @@ class Inventory:
             .values(status="released")
         )
 
+    async def consume(self, order_id: UUID) -> None:
+        """Turn a new-style hold into physical usage when preparation begins."""
+        await self.repo.lock(order_id)
+        reservation = await self.repo.reservation(order_id)
+        if reservation is None:
+            raise RuntimeError("Preparing order has no stock reservation")
+        if reservation["status"] != "reserved":
+            return
+        if not reservation["legacy_deducted"]:
+            rows = await self.repo.reserved_rows(reservation["id"])
+            await self.repo.lock_ingredients({row["ingredient_id"] for row in rows})
+            for row in rows:
+                await self.repo.move(
+                    row["ingredient_id"], -row["quantity"], "consume", order_id
+                )
+                await self.repo.unhold(row["ingredient_id"], row["quantity"])
+        await self.repo.execute(
+            update(reservations)
+            .where(reservations.c.id == reservation["id"])
+            .values(status="committed")
+        )
+
 
 async def handle_order(store: Store, event: Event) -> None:
     service = Inventory(InventoryRepository(store.session))
-    if event.event_type in {"order.cancelled", "order.rejected"}:
+    if event.event_type == "order.status_changed":
+        if event.payload["new_status"] == "PREPARING":
+            await service.consume(UUID(event.payload["order_id"]))
+    elif event.event_type in {"order.cancelled", "order.rejected"}:
         await service.release(UUID(event.payload["order_id"]))
     else:
         await service.reserve(Demand.model_validate(event.payload))

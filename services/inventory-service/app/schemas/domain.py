@@ -1,8 +1,9 @@
+from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, computed_field, model_validator
 
 Quantity = Annotated[Decimal, Field(ge=0, max_digits=16, decimal_places=3)]
 Positive = Annotated[Decimal, Field(gt=0, max_digits=16, decimal_places=3)]
@@ -22,10 +23,56 @@ class IngredientUpdate(IngredientData):
 
 class IngredientView(IngredientData):
     id: UUID
+    reserved_quantity: Quantity = Decimal(0)
+
+    @computed_field
+    @property
+    def available_quantity(self) -> Decimal:
+        return self.stock_quantity - self.reserved_quantity
 
 
 class StockImport(BaseModel):
     quantity: Positive
+
+
+class StockCountData(BaseModel):
+    actual_quantity: Quantity
+    note: str | None = Field(default=None, max_length=500)
+
+
+class StockCountView(BaseModel):
+    id: UUID
+    ingredient_id: UUID
+    ingredient_name: str
+    unit: str
+    expected_quantity: Decimal
+    actual_quantity: Decimal
+    variance: Decimal
+    note: str | None
+    counted_by: UUID
+    created_at: datetime
+
+
+MovementKind = Literal["import", "consume", "release", "adjust"]
+
+
+class MovementView(BaseModel):
+    id: UUID
+    ingredient_id: UUID
+    ingredient_name: str
+    unit: str
+    type: MovementKind
+    quantity: Decimal
+    delta: Decimal | None
+    ref: UUID | None
+    created_at: datetime
+
+
+class MovementHistory(BaseModel):
+    items: list[MovementView]
+    total_count: int
+    page: int
+    page_size: int
 
 
 class RecipeLine(BaseModel):

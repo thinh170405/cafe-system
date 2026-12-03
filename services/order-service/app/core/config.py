@@ -3,6 +3,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     menu_service_url: str = "http://menu-service:8000"
+    table_service_url: str = "http://table-service:8000"
     saga_timeout_seconds: int = 120
 
     service_name: str = "fastapi-service"

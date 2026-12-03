@@ -10,6 +10,7 @@ from app.models.domain import (
     recipes,
     reservation_items,
     reservations,
+    stock_counts,
 )
 from app.repositories.store import Row, Store
 
@@ -33,7 +34,116 @@ class InventoryRepository(Store):
     async def list_ingredients(self, low: bool = False) -> list[Row]:
         query = select(ingredients).order_by(ingredients.c.name)
         if low:
-            query = query.where(ingredients.c.stock_quantity <= ingredients.c.min_stock)
+            query = query.where(
+                ingredients.c.stock_quantity - ingredients.c.reserved_quantity
+                <= ingredients.c.min_stock
+            )
+        return await self.rows(query)
+
+    async def hold(self, ingredient_id: UUID, quantity: Decimal) -> Row:
+        row = await self.one(
+            update(ingredients)
+            .where(ingredients.c.id == ingredient_id)
+            .values(reserved_quantity=ingredients.c.reserved_quantity + quantity)
+            .returning(ingredients)
+        )
+        assert row is not None
+        return row
+
+    async def unhold(self, ingredient_id: UUID, quantity: Decimal) -> Row:
+        row = await self.one(
+            update(ingredients)
+            .where(ingredients.c.id == ingredient_id)
+            .values(reserved_quantity=ingredients.c.reserved_quantity - quantity)
+            .returning(ingredients)
+        )
+        assert row is not None
+        return row
+
+    async def movement_history(
+        self,
+        ingredient_id: UUID | None,
+        kind: str | None,
+        start,
+        end,
+        page: int,
+        page_size: int,
+    ) -> tuple[list[Row], int]:
+        source = movements.join(
+            ingredients, movements.c.ingredient_id == ingredients.c.id
+        )
+        conditions = []
+        if ingredient_id is not None:
+            conditions.append(movements.c.ingredient_id == ingredient_id)
+        if kind is not None:
+            conditions.append(movements.c.type == kind)
+        if start is not None:
+            conditions.append(movements.c.created_at >= start)
+        if end is not None:
+            conditions.append(movements.c.created_at < end)
+        total = await self.one(
+            select(func.count().label("total")).select_from(source).where(*conditions)
+        )
+        rows = await self.rows(
+            select(
+                movements.c.id,
+                movements.c.ingredient_id,
+                ingredients.c.name.label("ingredient_name"),
+                ingredients.c.unit,
+                movements.c.type,
+                movements.c.quantity,
+                movements.c.delta,
+                movements.c.ref,
+                movements.c.created_at,
+            )
+            .select_from(source)
+            .where(*conditions)
+            .order_by(movements.c.created_at.desc(), movements.c.id.desc())
+            .limit(page_size)
+            .offset((page - 1) * page_size)
+        )
+        return rows, total["total"] if total else 0
+
+    async def record_count(
+        self,
+        ingredient_id: UUID,
+        expected: Decimal,
+        actual: Decimal,
+        note: str | None,
+        actor_id: UUID,
+    ) -> Row:
+        count_id = uuid4()
+        if actual != expected:
+            await self.move(ingredient_id, actual - expected, "adjust", count_id)
+        row = await self.one(
+            stock_counts.insert()
+            .values(
+                id=count_id,
+                ingredient_id=ingredient_id,
+                expected_quantity=expected,
+                actual_quantity=actual,
+                variance=actual - expected,
+                note=note,
+                counted_by=actor_id,
+            )
+            .returning(stock_counts)
+        )
+        assert row is not None
+        return row
+
+    async def count_history(self, ingredient_id: UUID | None = None) -> list[Row]:
+        query = (
+            select(
+                stock_counts,
+                ingredients.c.name.label("ingredient_name"),
+                ingredients.c.unit,
+            )
+            .join(ingredients, stock_counts.c.ingredient_id == ingredients.c.id)
+            .order_by(stock_counts.c.created_at.desc(), stock_counts.c.id.desc())
+            .limit(100)
+        )
+        if ingredient_id is not None:
+            query = query.where(stock_counts.c.ingredient_id == ingredient_id)
         return await self.rows(query)
 
     async def products_recipes(self, product_ids: set[UUID]) -> list[Row]:
@@ -88,6 +198,7 @@ class InventoryRepository(Store):
                 ingredient_id=ingredient_id,
                 type=kind,
                 quantity=abs(delta),
+                delta=delta,
                 ref=ref,
             )
         )

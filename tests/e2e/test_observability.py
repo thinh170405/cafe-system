@@ -32,7 +32,16 @@ def test_dashboard_queries_and_order_counts() -> None:
 
         expected_instances = {
             s + "-service:8000"
-            for s in ("auth", "menu", "order", "inventory", "payment", "notification")
+            for s in (
+                "auth",
+                "menu",
+                "order",
+                "inventory",
+                "payment",
+                "notification",
+                "table",
+                "reporting",
+            )
         }
         sql = "SELECT status, count(*) FROM orders GROUP BY status"
         output = subprocess.check_output(
@@ -85,7 +94,7 @@ def test_dashboard_queries_and_order_counts() -> None:
                     for results in series[:3]
                     for item in results
                 )
-                and len(counts) == 8
+                and len(counts) == 9
                 and all(counts.get(k) == v for k, v in expected.items())
                 and sum(counts.values()) == sum(expected.values())
             ):

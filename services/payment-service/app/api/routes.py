@@ -11,14 +11,17 @@ from app.repositories.payments import PaymentRepository
 from app.schemas.payments import (
     Callback,
     CreatePayment,
+    CreateTablePayment,
     InvoiceView,
     PaymentHistory,
     PaymentDetail,
+    TableInvoiceView,
+    TablePaymentDetail,
 )
 from app.services.payments import PaymentService
 
 router = APIRouter()
-cashier = Depends(require_roles("cashier", "admin"))
+cashier = Depends(require_roles("cashier", "admin", "manager"))
 
 
 async def get_service() -> AsyncIterator[PaymentService]:
@@ -27,6 +30,64 @@ async def get_service() -> AsyncIterator[PaymentService]:
 
 
 Service = Annotated[PaymentService, Depends(get_service)]
+
+
+@router.get("/table-payments/tables/{table_id}/bill", dependencies=[cashier])
+async def table_bill(
+    table_id: UUID, service: Service, user: Annotated[UUID, Depends(actor)]
+) -> dict:
+    return await service.table_bill(table_id, user)
+
+
+@router.get("/table-payments/tables/{table_id}/active", dependencies=[cashier])
+async def active_table_payment(
+    table_id: UUID, service: Service
+) -> TablePaymentDetail | None:
+    row = await service.repo.current_table_payment(table_id)
+    return TablePaymentDetail.model_validate(row) if row is not None else None
+
+
+@router.get("/table-payments/tables/{table_id}/latest", dependencies=[cashier])
+async def latest_table_payment(
+    table_id: UUID, service: Service
+) -> TablePaymentDetail | None:
+    row = await service.repo.latest_completed_table_payment(table_id)
+    return TablePaymentDetail.model_validate(row) if row is not None else None
+
+
+@router.post("/table-payments", dependencies=[cashier])
+async def create_table_payment(
+    data: CreateTablePayment,
+    request: Request,
+    service: Service,
+    user: Annotated[UUID, Depends(actor)],
+    key: Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=200)],
+) -> TablePaymentDetail:
+    ip = request.client.host if request.client else "127.0.0.1"
+    return TablePaymentDetail.model_validate(
+        await service.create_table(data, key, user, ip)
+    )
+
+
+@router.get("/table-payments/{payment_id}", dependencies=[cashier])
+async def get_table_payment(payment_id: UUID, service: Service) -> TablePaymentDetail:
+    return TablePaymentDetail.model_validate(
+        await service.get_table_payment(payment_id)
+    )
+
+
+@router.post("/table-payments/{payment_id}/reconcile", dependencies=[cashier])
+async def reconcile_table_payment(
+    payment_id: UUID, service: Service
+) -> TablePaymentDetail:
+    return TablePaymentDetail.model_validate(
+        await service.reconcile_table(payment_id, str(settings.vnpay_server_ip))
+    )
+
+
+@router.get("/table-invoices/{payment_id}", dependencies=[cashier])
+async def table_invoice(payment_id: UUID, service: Service) -> TableInvoiceView:
+    return TableInvoiceView.model_validate(await service.table_invoice(payment_id))
 
 
 @router.post("/payments", dependencies=[cashier])
@@ -55,7 +116,10 @@ async def history(
 
 @router.get("/payments/vnpay/config", dependencies=[cashier])
 async def vnpay_config() -> dict[str, bool]:
-    return {"enabled": settings.vnpay_enabled}
+    return {
+        "enabled": settings.vnpay_enabled,
+        "demo_qr_enabled": settings.demo_qr_enabled,
+    }
 
 
 @router.get("/payments/vnpay/ipn")

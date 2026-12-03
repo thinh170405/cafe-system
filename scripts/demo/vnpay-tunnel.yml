@@ -1,0 +1,46 @@
+name: cafe-vnpay-demo
+services:
+  callbacks:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    configs:
+      - source: callback_routes
+        target: /etc/nginx/conf.d/default.conf
+    networks: [default, cafe]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --protocol http2 --url http://callbacks:8080
+    depends_on:
+      callbacks:
+        condition: service_healthy
+
+networks:
+  cafe:
+    external: true
+    name: cafe-net
+
+configs:
+  callback_routes:
+    content: |
+      server {
+        listen 8080;
+        access_log off;
+        location = / {
+          default_type text/plain;
+          return 200 "Nep Cafe - VNPAY Sandbox\n";
+        }
+        location = /api/payments/vnpay/ipn {
+          limit_except GET { deny all; }
+          proxy_pass http://gateway/api/payments/vnpay/ipn;
+        }
+        location = /api/payments/vnpay/return {
+          limit_except GET { deny all; }
+          proxy_pass http://gateway/api/payments/vnpay/return;
+        }
+        location / { return 404; }
+      }

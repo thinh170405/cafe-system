@@ -1,6 +1,6 @@
 # Nếp Café · Hệ thống quản lý quán cà phê
 
-Nếp Café là web app cho một ca bán hàng tại quán cà phê. Nhân viên phục vụ gửi đơn tại bàn, kho kiểm tra nguyên liệu theo công thức, pha chế nhận phiếu, thu ngân lập hóa đơn và quản trị viên theo dõi số tiền đã thu. Đồ án dùng sáu microservice FastAPI để giải quyết hai bài toán xuyên suốt ca bán hàng: giữ đúng lượng nguyên liệu khi nhiều bàn gọi món cùng lúc và ghi nhận mỗi lần thanh toán thành công đúng một lần.
+Nếp Café là web app cho một ca bán hàng tại quán cà phê. Nhân viên phục vụ gửi đơn tại bàn, kho kiểm tra nguyên liệu theo công thức, pha chế nhận phiếu, thu ngân lập hóa đơn và quản trị viên theo dõi số tiền đã thu. Hệ thống có bảy nhóm service nghiệp vụ theo đặc tả và một Notification Service hỗ trợ thông báo. [Đối chiếu đặc tả và phần còn thiếu](docs/doi-chieu-dac-ta-7-service.md).
 
 ## Thông tin đề tài
 
@@ -13,7 +13,9 @@ Nếp Café là web app cho một ca bán hàng tại quán cà phê. Nhân viê
 | Sản phẩm | Web POS, màn hình pha chế, giao diện quản trị, API, bộ kiểm thử và báo cáo |
 | Phạm vi demo | Bán tại bàn, thanh toán sau khi phục vụ. Bàn đặt trước là trạng thái giữ bàn. Đặt món hẹn giờ và nhận tiền qua cổng production nằm ngoài phạm vi phiên bản này. |
 
-**Tài liệu đồ án** · [Báo cáo PDF](docs/Bao-cao-he-thong-quan-ca-phe.pdf) · [Bản Word](docs/Bao-cao-he-thong-quan-ca-phe.docx) · [Đặc tả kiến trúc, API và sự kiện](docs/CAFE_MICROSERVICE_SPEC.md) · [Kết quả kiểm thử tải](docs/test-results.md)
+Phạm vi đã chốt loại quản lý ca làm/chấm công, hoàn tiền và xuất báo cáo Excel. Các yêu cầu này trong đặc tả ban đầu không dùng để đánh giá mức hoàn thành của phiên bản đồ án này; xem [bảng đối chiếu phạm vi](docs/doi-chieu-dac-ta-7-service.md).
+
+**Tài liệu đồ án** · [Báo cáo PDF](docs/Bao-cao-he-thong-quan-ca-phe.pdf) · [Bản Word](docs/Bao-cao-he-thong-quan-ca-phe.docx) · [Nguồn báo cáo chi tiết](docs/Bao-cao-chi-tiet-he-thong-quan-ca-phe.md) · [Đặc tả kiến trúc, API và sự kiện](docs/CAFE_MICROSERVICE_SPEC.md) · [Kết quả kiểm thử tải](docs/test-results.md)
 
 ## Chức năng theo vai trò
 
@@ -38,16 +40,26 @@ Web React/Vite gọi API qua Traefik. Với các API cần đăng nhập, Traefi
 | `inventory-service` | Công thức, nhập kho, giữ và hoàn nguyên liệu, cảnh báo tồn thấp | PostgreSQL `inventory_db` |
 | `payment-service` | Giao dịch, hóa đơn, số tiền đã thu và tra soát VNPAY Sandbox | PostgreSQL `payment_db` |
 | `notification-service` | Kênh thông báo cho quầy, pha chế và quản trị | Redis lưu lịch sử thông báo gần nhất |
+| `reporting-service` | Báo cáo doanh thu, đơn đã thanh toán và món bán chạy từ sự kiện | PostgreSQL `reporting_db` |
+| `table-service` | Phiên bàn, guest token và QR cố định, không cần PIN | PostgreSQL `table_db`; dữ liệu bàn vật lý còn ở Order trong giai đoạn chuyển đổi |
 
-Compose chạy **13 container** gồm sáu service nghiệp vụ, frontend, Traefik, PostgreSQL, Redis, RabbitMQ, Prometheus và Grafana. Backend dùng Python 3.12, Pydantic v2, SQLAlchemy async, asyncpg và Alembic.
+Compose chạy **15 container** gồm tám ứng dụng FastAPI, frontend, Traefik, PostgreSQL, Redis, RabbitMQ, Prometheus và Grafana. Backend dùng Python 3.12 và PostgreSQL; các service hiện hữu dùng Pydantic v2, SQLAlchemy async, asyncpg và Alembic.
 
-**Tính nhất quán.** Saga giữ nguyên liệu trước khi xác nhận đơn. Khi đơn bị hủy, kho hoàn phần đã giữ. Order, Inventory và Payment dùng transactional outbox và nhận diện sự kiện đã xử lý để chịu được việc gửi lại. Payment dùng `Idempotency-Key` và ràng buộc trong PostgreSQL để tránh thu trùng. [Luồng Order–Inventory](docs/sequence/order-inventory.md) · [Luồng Payment–Notification](docs/sequence/payment-notification.md) · [Quy tắc xử lý sự kiện](docs/events.md)
+### Gọi món bằng QR
+
+QR cố định của từng bàn hiện ngay trong chi tiết bàn của POS và dẫn tới `/table/<table-id>`. Khách quét QR, phiên bàn được mở tự động và web cấp guest token ngắn hạn để chọn món, gửi yêu cầu; không cần PIN. Khi còn ở `AWAITING_APPROVAL`, khách có thể sửa số lượng, rút món hoặc hủy yêu cầu. Phục vụ xác nhận thì Order mới yêu cầu Inventory giữ nguyên liệu. Phiên `CHECKOUT` chặn gọi món mới; nhân viên đóng phiên sau khi các đơn đã thanh toán, bị hủy hoặc bị từ chối. Ai có ảnh QR đều có thể vào trang bàn, nên nhân viên cần xác nhận yêu cầu của khách trước khi pha chế.
+
+Thanh toán QR giả lập được tắt mặc định (`DEMO_QR_ENABLED=false`). Bật biến này chỉ trong môi trường kiểm thử cục bộ; VNPAY Sandbox dùng IPN đã xác thực để ghi nhận thanh toán thật.
+
+**Tính nhất quán.** Saga giữ nguyên liệu theo công thức trước khi xác nhận đơn: tồn sổ sách chưa giảm, tồn khả dụng bằng tồn sổ sách trừ lượng đã giữ. Khi bắt đầu pha chế (`PREPARING`), kho mới ghi xuất theo định mức và giảm tồn sổ sách dự kiến; hủy trước đó chỉ bỏ lượng đã giữ. Order, Inventory và Payment dùng transactional outbox và nhận diện sự kiện đã xử lý để chịu được việc gửi lại. Payment dùng `Idempotency-Key` và ràng buộc trong PostgreSQL để tránh thu trùng. [Luồng Order–Inventory](docs/sequence/order-inventory.md) · [Luồng Payment–Notification](docs/sequence/payment-notification.md) · [Quy tắc xử lý sự kiện](docs/events.md)
+
+**Kiểm kho.** Số tồn trong hệ thống là số sổ sách dự kiến: xuất theo công thức chỉ là định mức. Quản lý dùng nút **Kiểm kho** nhập số lượng thực đếm; hệ thống lưu số dự kiến, số thực đếm, chênh lệch và ghi chú hao hụt/hỏng/đổ vỡ, rồi điều chỉnh sổ sách về số thực đếm. Xem lại tại **Lịch sử kiểm kho**.
 
 ### Bố cục repository
 
 | Thư mục | Nội dung |
 |---|---|
-| [services/](services/) | Sáu ứng dụng FastAPI cùng Dockerfile, model, API và test |
+| [services/](services/) | Tám ứng dụng FastAPI, gồm Table và Reporting Service |
 | [frontend/](frontend/) | POS, quầy pha chế, trang admin và ảnh món |
 | [gateway/](gateway/), [infra/](infra/), [monitoring/](monitoring/) | Traefik, khởi tạo database, cấu hình Prometheus và dashboard Grafana |
 | [scripts/](scripts/) | Seed thực đơn, bàn, kho và mở demo bốn vai trò |
@@ -80,7 +92,7 @@ python -m pip install -r tests/e2e/requirements.txt
 python scripts/seed_demo.py
 ```
 
-Mở [Nếp Café trên máy đang chạy Docker](http://localhost/). Seed ban đầu tạo 8 món, 10 bàn ở hai khu, nguyên liệu và công thức. Đăng nhập quản trị bằng `ADMIN_USERNAME` / `ADMIN_PASSWORD`, hoặc chọn một tài khoản nhân viên trong bảng trên và dùng `DEMO_USER_PASSWORD` đã đặt trong `.env`. Muốn dừng và giữ dữ liệu, chạy `docker compose stop`. Lần sau chạy `docker compose up -d --wait`.
+Mở [Nếp Café trên máy đang chạy Docker](http://localhost/). Seed tạo 26 món, 10 bàn ở hai khu, 29 nguyên liệu và công thức tương ứng. Đăng nhập quản trị bằng `ADMIN_USERNAME` / `ADMIN_PASSWORD`, hoặc chọn một tài khoản nhân viên trong bảng trên và dùng `DEMO_USER_PASSWORD` đã đặt trong `.env`. Muốn dừng và giữ dữ liệu, chạy `docker compose stop`. Lần sau chạy `docker compose up -d --wait`.
 
 **Công cụ local.** [Traefik](http://localhost:8080/dashboard/) · [RabbitMQ](http://localhost:15672/) · [Prometheus](http://localhost:9090/) · [Grafana](http://localhost:3000/). Swagger theo từng service dùng [Auth](http://localhost:8001/docs), [Menu](http://localhost:8002/docs), [Order](http://localhost:8003/docs), [Inventory](http://localhost:8004/docs), [Payment](http://localhost:8005/docs) và [Notification](http://localhost:8006/docs) qua Compose override cho môi trường phát triển. Client nghiệp vụ gọi `/api` qua gateway ở cổng 80. [Sequence đăng nhập và truy cập thực đơn](docs/sequence/auth-menu.md)
 
@@ -90,26 +102,37 @@ Mở [Nếp Café](http://localhost/) sau khi Compose chạy và đã seed dữ 
 
 1. Đăng nhập `waiter1`, chọn bàn trống và **Gọi món**. Chọn món, số lượng, tùy chọn hoặc ghi chú rồi **Gửi đơn**. Quầy POS hiển thị trạng thái chờ kho. Khi kho từ chối, kiểm tra chi tiết đơn và thông báo.
 2. Đăng nhập `barista1` ở một phiên riêng. Trong **Quầy pha chế**, bấm **Bắt đầu pha**, sau đó **Xong** trên phiếu của bàn.
-3. Quay lại phiên phục vụ và bấm **Đã phục vụ**. Đăng nhập `cashier1`, chọn đơn tại bàn, bấm **Thu tiền** và chọn tiền mặt hoặc QR giả lập. Với QR, chọn kết quả mô phỏng, sau đó mở **Xem hóa đơn**. Đơn đã kết thúc nằm trong lịch sử của bàn.
-4. Mở **Giao dịch** để đối chiếu tổng đã thu, tiền mặt và QR theo ngày hoặc toàn bộ thời gian. Thu ngân xem các giao dịch mình thực hiện, admin xem toàn quán. Giao dịch thành công tính vào ngày lập hóa đơn theo giờ Việt Nam. Các lượt đang chờ hoặc thất bại vẫn xuất hiện trong danh sách. Có thể mở lại hóa đơn từ mỗi dòng thành công.
+3. Quay lại phiên phục vụ và bấm **Đã phục vụ** cho tất cả các đợt gọi món. Đăng nhập `cashier1`, mở chi tiết bàn và chọn **Thanh toán toàn bàn**. Màn hình cộng tất cả Order chưa thanh toán của bàn, gồm từng đợt gọi món. Chọn **Tiền mặt** để hoàn tất ngay hoặc **VNPAY** để tạo QR trên màn hình. Khi hoàn tất, chỉ có một hóa đơn toàn bàn.
+4. Mở **Giao dịch** để đối chiếu tổng đã thu, tiền mặt và VNPAY theo ngày hoặc toàn bộ thời gian. Một lần thu toàn bàn xuất hiện thành một dòng; có thể mở hóa đơn gộp từ giao dịch đã hoàn tất.
 
 Mỗi tab giữ phiên đăng nhập riêng. Nếu mất WebSocket, màn hình thử kết nối lại và định kỳ đọc trạng thái đơn. Bản phát triển chạy từ `frontend/` bằng `npm ci` và `npm run dev`; Vite chuyển tiếp `/api` về gateway ở cổng 80. Để kiểm tra bản đóng gói, chạy `npm run build`. Ảnh quán ở màn hình đăng nhập được lưu trong ứng dụng để sử dụng khi demo. [Nguồn ảnh](https://images.unsplash.com/photo-1445116572660-236099ec97a0).
 
-Thực đơn demo có ảnh minh họa WebP lưu tại `frontend/public/assets/menu/`. Ảnh do quán cấu hình qua `image_url` được ưu tiên. POS có ảnh mặc định cho cả tám món đã seed từ các bản trước; có thể tìm tên món bằng tiếng Việt có dấu hoặc không dấu.
+Thực đơn demo có ảnh WebP lưu tại `frontend/public/assets/menu/`, gồm ảnh món do người dùng cung cấp. Ảnh do quán cấu hình qua `image_url` được ưu tiên. Có thể tìm tên món bằng tiếng Việt có dấu hoặc không dấu. Giá và định mức món mới là dữ liệu minh họa, cần chỉnh theo thực tế quán.
 
 ### Thanh toán qua VNPAY Sandbox
 
 1. Đăng ký merchant thử nghiệm để lấy `vnp_TmnCode` và `vnp_HashSecret`. [Trang đăng ký Sandbox](https://sandbox.vnpayment.vn/devreg/)
-2. Tại thư mục `cafe-system`, sao chép `.env.vnpay.example` thành `.env.vnpay`. Điền mã website và khóa ký. Bỏ dấu `#` trước `VNPAY_RETURN_URL` và thay giá trị bằng địa chỉ HTTPS của quán với đường dẫn `/api/payments/vnpay/return`. File riêng này chỉ được Compose nạp cho payment-service. Nếu cần khai báo IP máy chủ cho QueryDr, thêm `VNPAY_SERVER_IP`.
+2. Tại thư mục `cafe-system`, sao chép `.env.vnpay.example` thành `.env.vnpay`. Điền mã website và khóa ký. Bỏ dấu `#` trước `VNPAY_RETURN_URL` và thay giá trị bằng địa chỉ HTTPS của quán với đường dẫn `/api/payments/vnpay/return`. Nếu email Sandbox cấp URL thanh toán khác mặc định, đặt `VNPAY_PAY_URL` đúng URL được cấp và `VNPAY_QUERY_URL` theo endpoint QueryDr tương ứng. File riêng này chỉ được Compose nạp cho payment-service. Nếu cần khai báo IP máy chủ cho QueryDr, thêm `VNPAY_SERVER_IP`.
 3. Đăng ký với VNPAY địa chỉ IPN `https://<tên-miền-quán>/api/payments/vnpay/ipn`. Khi demo bằng máy cá nhân, dùng tên miền HTTPS hoặc tunnel dẫn về gateway cổng 80. VNPAY cần gọi được IPN từ Internet. [Hướng dẫn tích hợp PAY](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html)
-4. Chạy `docker compose up -d --build --wait payment-service frontend`. Tại quầy thu ngân, chọn đơn **Đã phục vụ** → **Thu tiền** → **VNPAY Sandbox** → **Xác nhận thanh toán** → **Mở mã QR trên VNPAY**. Màn hình quầy chờ kết quả trong khi trang QR mở ở tab riêng.
-5. Sau khi nhận xác nhận hợp lệ, POS hiển thị số tiền đã thu. Mở chi tiết đơn để xem hóa đơn. Nếu thông báo đến chậm, bấm **Kiểm tra với VNPAY** để tra soát. Chỉ tạo lượt thanh toán mới sau khi lượt trước đã thất bại. Mã checkout có hiệu lực 15 phút. Khi VNPAY chưa trả kết quả cuối cùng, giữ lại mã giao dịch để đối chiếu trên cổng merchant.
+4. Chạy `docker compose up -d --build --wait payment-service frontend`. Tại quầy thu ngân, mở bàn có các đơn **Đã phục vụ** → **Thanh toán toàn bàn** → **VNPAY** → **Tạo mã QR**. POS hiển thị QR dẫn đến trang thanh toán của giao dịch gộp; khách quét bằng điện thoại hoặc thu ngân mở trang trên máy tính.
+5. Sau khi nhận IPN hợp lệ, POS hiển thị hóa đơn toàn bàn. Nếu thông báo đến chậm, bấm **Kiểm tra với VNPAY** để tra soát. Bấm **Tạo mã QR VNPAY mới** sẽ tạo mã giao dịch mới và thay mã trước trong hệ thống. Không đưa hai mã cho khách dùng đồng thời: mã cũ có thể vẫn được cổng VNPAY xử lý, cần kiểm tra giao dịch cũ trước khi tạo mã mới. Mã checkout có hiệu lực 15 phút.
 
-Để trình bày offline, chọn **QR giả lập** ngay khi bắt đầu thu tiền. Khi thử trên sandbox, dùng phương thức thử nghiệm được VNPAY hỗ trợ cho tài khoản merchant của bạn. [Hướng dẫn và dữ liệu demo của VNPAY](https://sandbox.vnpayment.vn/apis/vnpay-demo/)
+Khi trình bày offline, dùng phương thức **Tiền mặt**. Khi thử trên Sandbox, dùng phương thức thử nghiệm được VNPAY hỗ trợ cho tài khoản merchant của bạn. [Hướng dẫn và dữ liệu demo của VNPAY](https://sandbox.vnpayment.vn/apis/vnpay-demo/)
+
+**Lấy IPN URL khi demo trên laptop.** Khi stack chính đã chạy, mở PowerShell tại thư mục `cafe-system` và chạy hai lệnh sau.
+
+```powershell
+docker compose -f scripts/demo/vnpay-tunnel.yml up -d
+docker compose -f scripts/demo/vnpay-tunnel.yml logs -f tunnel
+```
+
+Sao chép địa chỉ HTTPS kết thúc bằng `.trycloudflare.com` trong log. Nhấn Ctrl+C để thoát phần xem log, tunnel vẫn chạy nền. Trên Sandbox, dùng địa chỉ này làm địa chỉ website và thêm `/api/payments/vnpay/ipn` để đăng ký IPN. Trong `.env.vnpay`, đặt `VNPAY_RETURN_URL` thành cùng địa chỉ với đuôi `/api/payments/vnpay/return`, rồi chạy `docker compose up -d --no-deps --force-recreate --wait payment-service`. Mở IPN trực tiếp trong trình duyệt sẽ nhận `RspCode=97` vì yêu cầu thử thiếu chữ ký. Mở quầy thu ngân tại [localhost](http://localhost/).
+
+Kết thúc buổi demo bằng `docker compose -f scripts/demo/vnpay-tunnel.yml down`. Lần tạo tunnel mới sẽ có tên miền mới. Cập nhật cả IPN đã đăng ký và Return URL trước khi tạo giao dịch tiếp theo. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 
 ### Quản trị quán
 
-Với tài khoản quản trị, web mở ở **Quản lý món**. Admin thêm/sửa/xóa danh mục và món, chỉnh giá, ảnh, size/topping hoặc tạm ngừng bán. Ở **Nhân viên**, admin tạo tài khoản, đổi vai trò và khóa/mở lại. Trong **Kho**, admin quản lý nguyên liệu, nhập bổ sung, đối chiếu ngưỡng tồn và sửa định lượng cho một phần món. Tên đăng nhập và mật khẩu quản trị nằm trong `ADMIN_USERNAME` và `ADMIN_PASSWORD` của `.env`.
+Với tài khoản quản trị, web mở ở **Quản lý món**. Admin thêm/sửa/xóa danh mục và món, chỉnh giá, ảnh, size/topping hoặc tạm ngừng bán. Ở **Nhân viên**, admin tạo tài khoản, đổi vai trò và khóa/mở lại. Trong **Kho**, admin quản lý nguyên liệu, nhập bổ sung, xem lịch sử nhập xuất/hoàn kho và điều chỉnh kiểm kê, đối chiếu ngưỡng tồn và sửa định lượng cho một phần món. Tên đăng nhập và mật khẩu quản trị nằm trong `ADMIN_USERNAME` và `ADMIN_PASSWORD` của `.env`.
 
 Trong **Sơ đồ bàn**, chọn **Thêm bàn** để khai báo tên và khu vực. Chọn một bàn rồi bấm **Chỉnh sửa bàn** để cập nhật thông tin hoặc trạng thái.
 
@@ -158,12 +181,12 @@ API thêm món trả `202` với ID thay đổi. Trường `item_changes` trong 
 
 Mở [Swagger Payment](http://localhost:8005/docs) và [Swagger Notification](http://localhost:8006/docs). Các bước dưới đây dùng gateway tại `http://localhost`.
 
-1. Khi đơn chuyển sang `SERVED`, thu ngân gửi `POST /api/payments` với Bearer token, header `Idempotency-Key` và body `{"order_id":"<uuid>","method":"cash"}` hoặc `{"order_id":"<uuid>","method":"qr"}`. Nếu Payment đang chờ event SERVED, API trả `409 ORDER_NOT_PAYABLE` và cho phép thử lại cùng key.
-2. Tiền mặt trả `completed`. Với QR giả lập, lấy `id` từ giao dịch `pending`, gửi `POST /api/payments/{id}/qr-callback` với body `{"status":"completed"}` hoặc `{"status":"failed"}`. Callback công khai phục vụ demo. Khi thất bại, thử thu lại bằng một key mới.
-3. Tra giao dịch bằng `GET /api/payments/{id}`, tra hóa đơn bằng `GET /api/invoices/{order_id}`. Hóa đơn lưu giá và danh sách món tại thời điểm thanh toán. Sau event hoàn tất, Order chuyển đơn sang PAID và nhả bàn khi hết đơn đang hoạt động.
+1. Khi mọi đơn chưa thanh toán của bàn đã `SERVED`, thu ngân gọi `GET /api/table-payments/tables/{table_id}/bill` để xem tổng. Gửi `POST /api/table-payments` với Bearer token, header `Idempotency-Key` mới và body `{"table_id":"<uuid>","method":"cash"}` hoặc `{"table_id":"<uuid>","method":"vnpay"}`.
+2. Tiền mặt trả `completed`. VNPAY trả `pending` và `checkout_url` để hiển thị QR. Mỗi lần gửi với key mới tạo QR/mã giao dịch mới; QR trước được thay thế trong hệ thống. Dùng `POST /api/table-payments/{id}/reconcile` để tra soát lượt đang chờ khi IPN chậm.
+3. Tra giao dịch bằng `GET /api/table-payments/{id}`, hóa đơn gộp bằng `GET /api/table-invoices/{payment_id}`. Sau thanh toán, mọi Order trong hóa đơn chuyển `PAID` và bàn được nhả. API `/api/payments` cũ vẫn phục vụ kiểm thử và dữ liệu giao dịch theo từng đơn trước đây; POS dùng API gộp toàn bàn.
 4. Kết nối `ws://localhost/api/notifications/ws?token=<access_token>&channel=floor` bằng token thu ngân. Dùng `GET /api/notifications/recent?channel=floor` với Bearer token để xem tối đa 50 tin mới nhất. Barista dùng kênh `bar`, admin đọc được cả `bar`, `floor` và `admin`.
 
-Kiểm tra luồng gửi đồng thời, QR thất bại và thử lại, hóa đơn, phân quyền kênh và thông báo trực tiếp bằng `python -m pytest -q tests/e2e/test_payment_notification.py`.
+Kiểm tra luồng gộp toàn bàn qua gateway bằng `python -m pytest -q tests/e2e/test_table_checkout.py`; kiểm tra giao dịch VNPAY mới, IPN, mã QR cũ và hóa đơn gộp bằng `docker compose exec -T payment-service python -m pytest -q`.
 
 ## Giám sát và kiểm thử chất lượng
 

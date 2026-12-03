@@ -97,6 +97,14 @@
 .admin-feedback:not(:empty) {
   margin: 12px 0;
 }
+.movement-filters > .admin-field { min-width: 140px; }
+.movement-pages { justify-content: flex-end; margin-top: 16px; }
+.movement-pages small { margin-right: auto; }
+.stock-movement > span { min-width: 130px; }
+.stock-movement > strong { min-width: 120px; text-align: right; }
+.stock-movement > small { min-width: 135px; color: var(--muted); }
+.movement-in { color: var(--green); }
+.movement-out { color: #9b4535; }
 .admin-subhead {
   justify-content: space-between;
   margin: 15px 0 8px;

@@ -39,12 +39,25 @@ def get_menu(session: Annotated[AsyncSession, Depends(get_session)]) -> Menu:
 
 
 MenuDep = Annotated[Menu, Depends(get_menu)]
-admin = Depends(require_roles("admin"))
-cashier = Depends(require_roles("admin", "cashier"))
+admin = Depends(require_roles("admin", "manager"))
+cashier = Depends(require_roles("admin", "cashier", "manager"))
 router = APIRouter(
     prefix="/menu",
-    dependencies=[Depends(require_roles("admin", "cashier", "waiter", "barista"))],
+    dependencies=[
+        Depends(require_roles("admin", "manager", "cashier", "waiter", "barista"))
+    ],
 )
+guest_router = APIRouter()
+
+
+@guest_router.get("/guest/menu/products", response_model=list[ProductView])
+async def guest_products(menu: MenuDep) -> list[ProductView]:
+    return await menu.products(None, True)
+
+
+@guest_router.get("/guest/menu/categories", response_model=list[CategoryView])
+async def guest_categories(menu: MenuDep) -> Sequence[Category]:
+    return await menu.categories()
 
 
 @router.get("/categories", response_model=list[CategoryView])

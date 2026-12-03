@@ -42,6 +42,12 @@ class Cafe:
         rows = await self.json("GET", "/inventory/ingredients")
         return next(Decimal(row["stock_quantity"]) for row in rows if row["id"] == key)
 
+    async def reserved(self, key: str) -> Decimal:
+        rows = await self.json("GET", "/inventory/ingredients")
+        return next(
+            Decimal(row["reserved_quantity"]) for row in rows if row["id"] == key
+        )
+
     async def order_state(self, key: str, expected: str, change_id: str | None = None):
         for _ in range(60):
             order = await self.json("GET", f"/orders/{key}")
@@ -139,7 +145,8 @@ async def test_stock_saga_and_compensation() -> None:
             order = await cafe.order_state(key, "CONFIRMED")
             assert Decimal(order["subtotal"]) == 25000
             assert order["items"][0]["product_name"] == product["name"]
-            assert await cafe.stock(ingredient["id"]) == 75
+            assert await cafe.stock(ingredient["id"]) == 100
+            assert await cafe.reserved(ingredient["id"]) == 25
 
             addition = await cafe.json(
                 "POST", f"/orders/{key}/items", "cashier", json=lines(1)
@@ -148,7 +155,8 @@ async def test_stock_saga_and_compensation() -> None:
             assert order["status"] == "CONFIRMED"
             assert Decimal(order["subtotal"]) == 50000
             assert len(order["items"]) == 2
-            assert await cafe.stock(ingredient["id"]) == 50
+            assert await cafe.stock(ingredient["id"]) == 100
+            assert await cafe.reserved(ingredient["id"]) == 50
             low = await cafe.json("GET", "/inventory/low-stock", "cashier")
             assert ingredient["id"] in {row["id"] for row in low}
 
@@ -158,14 +166,16 @@ async def test_stock_saga_and_compensation() -> None:
             order = await cafe.order_state(key, "REJECTED", failed_change["id"])
             assert order["status"] == "CONFIRMED"
             assert Decimal(order["subtotal"]) == 50000
-            assert await cafe.stock(ingredient["id"]) == 50
+            assert await cafe.stock(ingredient["id"]) == 100
+            assert await cafe.reserved(ingredient["id"]) == 50
 
             await cafe.json("POST", f"/orders/{key}/cancel", "cashier")
             for _ in range(60):
-                if await cafe.stock(ingredient["id"]) == 100:
+                if await cafe.reserved(ingredient["id"]) == 0:
                     break
                 await asyncio.sleep(0.25)
             assert await cafe.stock(ingredient["id"]) == 100
+            assert await cafe.reserved(ingredient["id"]) == 0
             table_rows = await cafe.json("GET", "/tables")
             assert (
                 next(row["status"] for row in table_rows if row["id"] == table["id"])
@@ -195,6 +205,8 @@ async def test_stock_saga_and_compensation() -> None:
                 "POST", "/orders", "waiter", json={"table_id": table["id"], **lines(1)}
             )
             await cafe.order_state(fresh["id"], "CONFIRMED")
+            assert await cafe.stock(ingredient["id"]) == 100
+            assert await cafe.reserved(ingredient["id"]) == 25
             status_path = f"/orders/{fresh['id']}/status"
             blocked = await cafe.request(
                 "PATCH", status_path, "cashier", json={"status": "PREPARING"}
@@ -209,6 +221,12 @@ async def test_stock_saga_and_compensation() -> None:
                     "PATCH", status_path, role, json={"status": status}
                 )
                 assert state["status"] == status
+                if status == "PREPARING":
+                    for _ in range(60):
+                        if await cafe.reserved(ingredient["id"]) == 0:
+                            break
+                        await asyncio.sleep(0.25)
+                    assert await cafe.stock(ingredient["id"]) == 75
         finally:
             await cafe.request(
                 "PUT", f"/inventory/recipes/{product['id']}", json={"ingredients": []}

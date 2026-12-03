@@ -4,6 +4,7 @@ import { api, money } from '../api';
 import { useData } from '../hooks';
 import { ProductPhoto } from '../pos/ProductPhoto';
 import demoPhotos from '../pos/demoPhotos.json';
+import { visibleCatalog } from '../demoData';
 import {
   AdminHeader,
   DataList,
@@ -210,7 +211,7 @@ export function Catalog() {
   const catalog = useData('admin-catalog-' + revision, () =>
     Promise.all([api('/menu/categories'), api('/menu/products')])
   );
-  const [categories, products] = catalog.data || [[], []];
+  const [categories, products] = visibleCatalog(...(catalog.data || [[], []]));
   const groups = new Map(categories.map((c) => [c.id, c.name]));
   const productTab = tab === 'products';
   const rows = productTab

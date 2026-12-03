@@ -162,6 +162,7 @@ async def work(queue_name: str, handler: Handler) -> None:
                         "order.items_added",
                         "order.cancelled",
                         "order.rejected",
+                        "order.status_changed",
                     ),
                 }
                 queues = {}

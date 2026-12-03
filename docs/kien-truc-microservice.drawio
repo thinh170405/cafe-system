@@ -1,0 +1,181 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="nep-overview" name="Kiến trúc hệ thống">
+    <mxGraphModel dx="1780" dy="1012" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1780" pageHeight="1012" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:42px&quot;&gt;&lt;b&gt;Kiến trúc microservice Nếp Café&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="20" width="1680" height="64" />
+        </mxCell>
+        <mxCell id="subtitle" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:21px&quot;&gt;Hệ thống quản lý quán cà phê  ·  6 dịch vụ FastAPI triển khai bằng Docker Compose&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="88" width="1660" height="30" />
+        </mxCell>
+        <mxCell id="browser" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:24px&quot;&gt;&lt;b&gt;Trình duyệt nhân viên&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:18px&quot;&gt;Quản trị · Thu ngân · Phục vụ · Pha chế&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#BBCBD1;fillColor=#F3F7F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="150" width="466" height="82" />
+        </mxCell>
+        <mxCell id="frontend" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:24px&quot;&gt;&lt;b&gt;Web app&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:17px&quot;&gt;Giao diện React đóng gói bằng Vite, phục vụ qua Nginx&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#BBCBD1;fillColor=#F3F7F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="605" y="150" width="526" height="82" />
+        </mxCell>
+        <mxCell id="vnpay" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:24px&quot;&gt;&lt;b&gt;VNPAY Sandbox&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:17px&quot;&gt;Trang thanh toán thử nghiệm mở từ trình duyệt&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#C7BDD9;fillColor=#F5F3FA;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1224" y="150" width="492" height="82" />
+        </mxCell>
+        <mxCell id="gateway" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#FFFFFF&quot; style=&quot;font-size:26px&quot;&gt;&lt;b&gt;Traefik  ·  API Gateway&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#E1F1F4&quot; style=&quot;font-size:18px&quot;&gt;Phục vụ web qua Nginx   ·   Bỏ tiền tố /api khi chuyển tiếp   ·   ForwardAuth lấy X-User-Id và X-User-Role cho các API cần đăng nhập&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#154A59;fillColor=#154A59;align=left;verticalAlign=middle;spacing=0;spacingLeft=20;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="310" width="1668" height="86" />
+        </mxCell>
+        <mxCell id="browser-gateway" source="browser" target="gateway" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.1396882494004796;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="gateway-frontend" source="gateway" target="frontend" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.49160671462829736;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="ipn-gateway" source="vnpay" target="gateway" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8525179856115108;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="browser-route" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:16px&quot;&gt;HTTP / WebSocket&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="294" y="247" width="255" height="35" />
+        </mxCell>
+        <mxCell id="frontend-route" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:16px&quot;&gt;/  ·  giao diện web&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="881" y="247" width="270" height="35" />
+        </mxCell>
+        <mxCell id="ipn-route" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:16px&quot;&gt;IPN  ·  kết quả thanh toán&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1481" y="247" width="250" height="35" />
+        </mxCell>
+        <mxCell id="auth" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:22px&quot;&gt;&lt;b&gt;auth-service&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Tài khoản, vai trò và JWT&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Xác minh danh tính&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#286856&quot; style=&quot;font-size:16px&quot;&gt;&lt;b&gt;auth_db&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#A1BFB8;fillColor=#F3F9F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="497" width="248" height="158" />
+        </mxCell>
+        <mxCell id="route-auth" source="gateway" target="auth" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.07434052757793765;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="path-auth" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:15px&quot;&gt;&lt;b&gt;/auth · /users&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="180.0" y="411" width="161" height="33" />
+        </mxCell>
+        <mxCell id="order" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:22px&quot;&gt;&lt;b&gt;order-service&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Đơn hàng, bàn và đặt bàn&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Gọi Menu lấy giá món&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#286856&quot; style=&quot;font-size:16px&quot;&gt;&lt;b&gt;order_db&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#A1BFB8;fillColor=#F3F9F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="332" y="497" width="248" height="158" />
+        </mxCell>
+        <mxCell id="route-order" source="gateway" target="order" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.2446043165467626;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="path-order" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:15px&quot;&gt;&lt;b&gt;/orders · /tables&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="464.0" y="411" width="161" height="33" />
+        </mxCell>
+        <mxCell id="menu" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:22px&quot;&gt;&lt;b&gt;menu-service&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Danh mục, món, tùy chọn&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Redis cache món 60 giây&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#286856&quot; style=&quot;font-size:16px&quot;&gt;&lt;b&gt;menu_db&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#A1BFB8;fillColor=#F3F9F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="616" y="497" width="248" height="158" />
+        </mxCell>
+        <mxCell id="route-menu" source="gateway" target="menu" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.4148681055155875;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="path-menu" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:15px&quot;&gt;&lt;b&gt;/menu&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="748.0" y="411" width="161" height="33" />
+        </mxCell>
+        <mxCell id="inventory" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:22px&quot;&gt;&lt;b&gt;inventory-service&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Nguyên liệu và công thức&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Giữ, trừ và hoàn tồn kho&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#286856&quot; style=&quot;font-size:16px&quot;&gt;&lt;b&gt;inventory_db&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#A1BFB8;fillColor=#F3F9F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="900" y="497" width="248" height="158" />
+        </mxCell>
+        <mxCell id="route-inventory" source="gateway" target="inventory" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.5851318944844125;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="path-inventory" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:15px&quot;&gt;&lt;b&gt;/inventory&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1032.0" y="411" width="161" height="33" />
+        </mxCell>
+        <mxCell id="notification" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:22px&quot;&gt;&lt;b&gt;notification-service&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Thông báo qua WebSocket&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Gọi Auth xác minh JWT&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#286856&quot; style=&quot;font-size:16px&quot;&gt;&lt;b&gt;Redis · lịch sử + Pub/Sub&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#A1BFB8;fillColor=#F3F9F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1184" y="497" width="248" height="158" />
+        </mxCell>
+        <mxCell id="route-notification" source="gateway" target="notification" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.7553956834532374;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="path-notification" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:15px&quot;&gt;&lt;b&gt;/notifications&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1316.0" y="411" width="161" height="33" />
+        </mxCell>
+        <mxCell id="payment" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:22px&quot;&gt;&lt;b&gt;payment-service&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Giao dịch và hóa đơn&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Đối soát VNPAY (QueryDr)&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#286856&quot; style=&quot;font-size:16px&quot;&gt;&lt;b&gt;payment_db&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#A1BFB8;fillColor=#F3F9F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=12;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1468" y="497" width="248" height="158" />
+        </mxCell>
+        <mxCell id="route-payment" source="gateway" target="payment" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.9256594724220624;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="path-payment" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:15px&quot;&gt;&lt;b&gt;/payments&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#287289&quot; style=&quot;font-size:15px&quot;&gt;&lt;b&gt;/invoices&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1600.0" y="414" width="130" height="52" />
+        </mxCell>
+        <mxCell id="verify-note" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:14px&quot;&gt;ForwardAuth&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="182" y="447" width="136" height="22" />
+        </mxCell>
+        <mxCell id="ws-note" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:14px&quot;&gt;HTTP và WS&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1318" y="447" width="140" height="22" />
+        </mxCell>
+        <mxCell id="order-calls-menu" source="order" target="menu" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="payment-queries" source="payment" target="vnpay" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1751" y="576" />
+              <mxPoint x="1751" y="191" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rabbit-legend" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#9C581A&quot; style=&quot;font-size:19px&quot;&gt;&lt;b&gt;Luồng sự kiện&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Mũi tên chỉ chiều&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;truyền qua RabbitMQ.&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="701" width="265" height="80" />
+        </mxCell>
+        <mxCell id="rabbit" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#654019&quot; style=&quot;font-size:24px&quot;&gt;&lt;b&gt;RabbitMQ  ·  topic cafe.events&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#634E39&quot; style=&quot;font-size:17px&quot;&gt;Sự kiện tiêu biểu: order.created, inventory.reserved, inventory.failed, payment.completed&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#CFAB71;fillColor=#FFF4E2;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="332" y="742" width="1384" height="72" />
+        </mxCell>
+        <mxCell id="event-order" source="order" target="rabbit" style="edgeStyle=none;rounded=0;html=1;strokeColor=#9C581A;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=block;startSize=8;startFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.08959537572254335;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=5 4;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="event-menu" source="menu" target="rabbit" style="edgeStyle=none;rounded=0;html=1;strokeColor=#9C581A;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.2947976878612717;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=5 4;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="event-inventory" source="inventory" target="rabbit" style="edgeStyle=none;rounded=0;html=1;strokeColor=#9C581A;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=block;startSize=8;startFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=5 4;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="event-notification" source="rabbit" target="notification" style="edgeStyle=none;rounded=0;html=1;strokeColor=#9C581A;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=0.7052023121387283;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=5 4;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="event-payment" source="payment" target="rabbit" style="edgeStyle=none;rounded=0;html=1;strokeColor=#9C581A;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=block;startSize=8;startFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.9104046242774566;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;dashed=1;dashPattern=5 4;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="verb-332" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#9C581A&quot; style=&quot;font-size:14px&quot;&gt;Phát và nhận&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="466.0" y="677" width="132" height="26" />
+        </mxCell>
+        <mxCell id="verb-616" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#9C581A&quot; style=&quot;font-size:14px&quot;&gt;Phát&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="750.0" y="677" width="132" height="26" />
+        </mxCell>
+        <mxCell id="verb-900" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#9C581A&quot; style=&quot;font-size:14px&quot;&gt;Phát và nhận&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1034.0" y="677" width="132" height="26" />
+        </mxCell>
+        <mxCell id="verb-1184" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#9C581A&quot; style=&quot;font-size:14px&quot;&gt;Nhận&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1318.0" y="677" width="132" height="26" />
+        </mxCell>
+        <mxCell id="verb-1468" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#9C581A&quot; style=&quot;font-size:14px&quot;&gt;Phát và nhận&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1602.0" y="677" width="132" height="26" />
+        </mxCell>
+        <mxCell id="storage-title" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:23px&quot;&gt;&lt;b&gt;Lưu trữ&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="848" width="620" height="37" />
+        </mxCell>
+        <mxCell id="observe-title" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:23px&quot;&gt;&lt;b&gt;Giám sát&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacing=0;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="935" y="848" width="660" height="37" />
+        </mxCell>
+        <mxCell id="postgres" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;5 cơ sở dữ liệu riêng trên cùng máy chủ&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#BBCBD1;fillColor=#F3F7F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="48" y="902" width="390" height="77" />
+        </mxCell>
+        <mxCell id="redis" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;Redis&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Cache thực đơn, lịch sử và Pub/Sub thông báo&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#BBCBD1;fillColor=#F3F7F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="455" y="902" width="448" height="77" />
+        </mxCell>
+        <mxCell id="grafana" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;Grafana&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Dashboard&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#BBCBD1;fillColor=#F3F7F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="935" y="902" width="170" height="77" />
+        </mxCell>
+        <mxCell id="prometheus" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;Prometheus&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Thu thập mỗi 15 giây&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#BBCBD1;fillColor=#F3F7F8;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1153" y="902" width="240" height="77" />
+        </mxCell>
+        <mxCell id="metrics" value="&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#163744&quot; style=&quot;font-size:20px&quot;&gt;&lt;b&gt;/metrics&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Segoe UI&quot; color=&quot;#405D67&quot; style=&quot;font-size:16px&quot;&gt;Ở cả 6 dịch vụ FastAPI&lt;/font&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;strokeWidth=1.5;strokeColor=#BBCBD1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacing=0;spacingLeft=16;spacingRight=6;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1441" y="902" width="275" height="77" />
+        </mxCell>
+        <mxCell id="grafana-query" source="grafana" target="prometheus" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="prometheus-scrape" source="prometheus" target="metrics" style="edgeStyle=none;rounded=0;html=1;strokeColor=#287289;strokeWidth=2;endArrow=block;endSize=8;endFill=1;startArrow=none;startSize=8;startFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

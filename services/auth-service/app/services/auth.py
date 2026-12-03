@@ -9,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.config import settings
 from app.core.security import (
     TokenKind,
-    decode_token,
+    decode_claims,
     hash_password,
     issue_token,
     verify_password,
@@ -42,23 +42,31 @@ class Auth:
         ):
             raise unauthorized()
         return TokenPair(
-            access_token=issue_token(user.id, user.role, "access"),
-            refresh_token=issue_token(user.id, user.role, "refresh"),
+            access_token=issue_token(user.id, user.role, "access", user.token_version),
+            refresh_token=issue_token(
+                user.id, user.role, "refresh", user.token_version
+            ),
         )
 
     async def authenticate(self, token: str, kind: TokenKind = "access") -> User:
         try:
-            user_id = decode_token(token, kind)
+            user_id, version = decode_claims(token, kind)
         except (jwt.InvalidTokenError, ValueError, TypeError) as exc:
             raise unauthorized() from exc
         user = await self.users.by_id(user_id)
-        if user is None or not user.is_active:
+        if user is None or not user.is_active or user.token_version != version:
             raise unauthorized()
         return user
 
     async def refresh(self, token: str) -> AccessToken:
         user = await self.authenticate(token, "refresh")
-        return AccessToken(access_token=issue_token(user.id, user.role, "access"))
+        return AccessToken(
+            access_token=issue_token(user.id, user.role, "access", user.token_version)
+        )
+
+    async def logout(self, user: User) -> None:
+        user.token_version += 1
+        await self.users.save()
 
     async def create(self, data: CreateUser) -> User:
         password_hash = await run_in_threadpool(hash_password, data.password)

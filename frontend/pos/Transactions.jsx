@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { api, money, shortId } from '../api';
 import { useData } from '../hooks';
-import { Empty, ErrorLine } from '../ui';
+import { Dialog, Empty, ErrorLine } from '../ui';
 import { Invoice } from './Invoice';
 
 const pageSize = 20;
@@ -32,11 +32,31 @@ const statuses = {
   failed: 'Thất bại',
 };
 
+function TableInvoice({ paymentId, onClose, revision }) {
+  const { data, error } = useData(paymentId, () => api('/table-invoices/' + paymentId), revision);
+  return <Dialog title="Hóa đơn toàn bàn" onClose={onClose}>
+    <ErrorLine text={error} />
+    {!data && !error && <p>Đang đọc hóa đơn…</p>}
+    {data && <>
+      <p>Hóa đơn #{shortId(data.id)} · {data.orders_json.length} đợt gọi món</p>
+      {data.orders_json.map((order) => <div key={order.id}>
+        <b>Đơn #{shortId(order.id)}</b>
+        {order.items.map((item) => <div className="item-line" key={item.id}>
+          <span>{item.quantity} × {item.product_name}</span>
+          <strong>{money(Number(item.unit_price) * item.quantity)}</strong>
+        </div>)}
+      </div>)}
+      <div className="total"><span>Tổng đã thu</span><b>{money(data.total)}</b></div>
+    </>}
+  </Dialog>;
+}
+
 export function Transactions({ user, revision, reload }) {
   const [period, setPeriod] = useState('today');
   const [chosenDay, setChosenDay] = useState(() => localDay.format(new Date()));
   const [page, setPage] = useState(1);
   const [orderId, setOrderId] = useState(null);
+  const [tablePaymentId, setTablePaymentId] = useState(null);
   const day = period === 'today' ? localDay.format(new Date()) : chosenDay;
   const query = new URLSearchParams({
     page: String(page),
@@ -135,7 +155,7 @@ export function Transactions({ user, revision, reload }) {
             <table className="ledger">
               <thead>
                 <tr>
-                  <th>Giao dịch / Đơn</th>
+                  <th>Giao dịch / Bàn hoặc đơn</th>
                   <th>Giờ Việt Nam</th>
                   <th>Phương thức</th>
                   <th>Trạng thái</th>
@@ -148,8 +168,9 @@ export function Transactions({ user, revision, reload }) {
                   <tr key={row.id}>
                     <td>
                       <b title={row.id}>#{shortId(row.id)}</b>
-                      <small title={row.order_id}>
-                        Đơn #{shortId(row.order_id)}
+                      <small title={row.table_id || row.order_id}>
+                        {row.table_id ? 'Bàn #' + shortId(row.table_id) + ' · ' + row.order_count + ' đợt' :
+                          'Đơn #' + shortId(row.order_id)}
                       </small>
                     </td>
                     <td>{localTime.format(new Date(row.recorded_at))}</td>
@@ -171,9 +192,9 @@ export function Transactions({ user, revision, reload }) {
                       {row.status === 'completed' ? (
                         <button
                           className="icon"
-                          aria-label={'Xem hóa đơn ' + shortId(row.order_id)}
+                          aria-label={'Xem hóa đơn ' + shortId(row.table_id || row.order_id)}
                           title="Xem hóa đơn"
-                          onClick={() => setOrderId(row.order_id)}
+                          onClick={() => row.table_id ? setTablePaymentId(row.id) : setOrderId(row.order_id)}
                         >
                           <ReceiptText size={18} />
                         </button>
@@ -227,6 +248,8 @@ export function Transactions({ user, revision, reload }) {
           onClose={() => setOrderId(null)}
         />
       )}
+      {tablePaymentId && <TableInvoice paymentId={tablePaymentId} revision={revision}
+        onClose={() => setTablePaymentId(null)} />}
     </>
   );
 }

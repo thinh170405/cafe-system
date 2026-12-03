@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy import text
 
-from app.api.routes import router
+from app.api.routes import router, guest_router
 from app.core.cache import redis
 from app.core.broker import broker_connection
 from app.core.config import settings
@@ -13,6 +13,7 @@ from app.core.http import configure_http
 
 app = FastAPI(title=settings.service_name)
 app.include_router(router)
+app.include_router(guest_router)
 configure_http(app)
 Instrumentator().instrument(app).expose(app)
 

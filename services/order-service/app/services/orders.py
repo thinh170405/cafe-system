@@ -1,12 +1,15 @@
 import asyncio
+import hashlib
+import json
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from app.clients.menu import menu
+from app.clients.tables import current_session, verify_guest, verify_session
 from app.core.access import failure
 from app.core.config import settings
 from app.core.database import sessions
@@ -21,6 +24,7 @@ from app.schemas.domain import (
     OrderInput,
     OrderItem,
     OrderView,
+    TableBill,
     TableData,
     TablePatch,
 )
@@ -42,11 +46,49 @@ class OrderService:
     def __init__(self, repo: OrderRepository) -> None:
         self.repo = repo
 
-    async def list_orders(self, status: str | None, table_id: UUID | None) -> list[Row]:
-        return await self.repo.list_orders(status, table_id)
+    async def list_orders(
+        self,
+        status: str | None,
+        table_id: UUID | None,
+        table_session_id: UUID | None = None,
+    ) -> list[Row]:
+        return await self.repo.list_orders(status, table_id, table_session_id)
 
     async def list_tables(self) -> list[Row]:
         return await self.repo.list_tables()
+
+    async def table_bill(
+        self, table_id: UUID, lock_checkout: bool = False
+    ) -> TableBill:
+        table = await self.table(table_id, lock_checkout)
+        rows = await self.repo.list_orders(None, table_id)
+        unpaid = [
+            row
+            for row in rows
+            if row["status"] not in {"PAID", "CANCELLED", "REJECTED"}
+        ]
+        if lock_checkout:
+            if not unpaid:
+                raise failure(
+                    409, "TABLE_NO_UNPAID_ORDERS", "Table has no unpaid orders"
+                )
+            if any(row["status"] != "SERVED" for row in unpaid):
+                raise failure(
+                    409, "TABLE_ORDERS_NOT_SERVED", "Serve every order before checkout"
+                )
+            if not table["checkout_locked"]:
+                await self.repo.execute(
+                    update(tables)
+                    .where(tables.c.id == table_id)
+                    .values(checkout_locked=True)
+                )
+        details = [await self.detail(row["id"]) for row in unpaid]
+        return TableBill(
+            table_id=table_id,
+            orders=details,
+            total=sum((row.subtotal for row in details), Decimal(0)),
+            checkout_locked=table["checkout_locked"] or lock_checkout,
+        )
 
     async def snapshot(
         self, requested: list[ItemInput], user_id: UUID, role: str
@@ -143,15 +185,23 @@ class OrderService:
         table = await self.table(data.table_id)
         if table["status"] == "reserved":
             raise failure(409, "TABLE_RESERVED", "Table is reserved")
+        if table["checkout_locked"]:
+            raise failure(409, "TABLE_CHECKOUT", "Table is being settled")
         rows = await self.snapshot(data.items, user_id, role)
+        session = await current_session(data.table_id)
+        if session and session["status"] != "OPEN":
+            raise failure(409, "TABLE_NOT_OPEN", "Table is in checkout")
         table = await self.table(data.table_id, True)
         if table["status"] == "reserved":
             raise failure(409, "TABLE_RESERVED", "Table is reserved")
+        if table["checkout_locked"]:
+            raise failure(409, "TABLE_CHECKOUT", "Table is being settled")
         key = uuid4()
         await self.repo.execute(
             orders.insert().values(
                 id=key,
                 table_id=data.table_id,
+                table_session_id=UUID(session["id"]) if session else None,
                 status="PENDING",
                 created_by=user_id,
                 note=data.note,
@@ -170,14 +220,160 @@ class OrderService:
         )
         return await self.detail(key)
 
+    async def create_guest(
+        self, data: OrderInput, token: str, request_key: str
+    ) -> OrderView:
+        table_id, session_id = await verify_guest(token)
+        if data.table_id != table_id:
+            raise failure(403, "WRONG_TABLE", "Guest token belongs to another table")
+        digest = hashlib.sha256(
+            json.dumps(data.model_dump(mode="json"), sort_keys=True).encode()
+        ).hexdigest()
+        await self.repo.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:key))").bindparams(
+                key=request_key
+            )
+        )
+        previous = await self.repo.one(
+            select(orders).where(orders.c.request_key == request_key)
+        )
+        if previous is not None:
+            if (
+                previous["request_hash"] != digest
+                or previous["table_session_id"] != session_id
+            ):
+                raise failure(409, "IDEMPOTENCY_CONFLICT", "Key already used")
+            return await self.detail(previous["id"])
+        table = await self.table(table_id)
+        if table["status"] == "reserved":
+            raise failure(409, "TABLE_RESERVED", "Table is reserved")
+        if table["checkout_locked"]:
+            raise failure(409, "TABLE_CHECKOUT", "Table is being settled")
+        rows = await self.snapshot(data.items, UUID(int=0), "waiter")
+        # The session can close while Menu is being queried.
+        current_table, current_session = await verify_guest(token)
+        if (current_table, current_session) != (table_id, session_id):
+            raise failure(409, "TABLE_SESSION_CHANGED", "Table session changed")
+        if (await self.table(table_id, True))["checkout_locked"]:
+            raise failure(409, "TABLE_CHECKOUT", "Table is being settled")
+        key = uuid4()
+        await self.repo.execute(
+            orders.insert().values(
+                id=key,
+                table_id=table_id,
+                table_session_id=session_id,
+                source="QR",
+                status="AWAITING_APPROVAL",
+                created_by=UUID(int=0),
+                request_key=request_key,
+                request_hash=digest,
+                note=data.note,
+                subtotal=sum(row.unit_price * row.quantity for row in rows),
+            )
+        )
+        await self.save_lines(key, rows)
+        return await self.detail(key)
+
+    async def decide_guest(self, key: UUID, accepted: bool) -> OrderView:
+        row = await self.overview(key, True)
+        if row["source"] != "QR" or row["status"] != "AWAITING_APPROVAL":
+            raise failure(409, "INVALID_ORDER_STATUS", "QR request already handled")
+        if not accepted:
+            await self.repo.set_status(key, "REJECTED")
+            await self.status_event(row, "REJECTED")
+            return await self.detail(key)
+        if (await self.table(row["table_id"], True))["checkout_locked"]:
+            raise failure(409, "TABLE_CHECKOUT", "Table is being settled")
+        # Check the session through an internal lookup before reserving stock.
+        await verify_session(row["table_id"], row["table_session_id"])
+        await self.repo.set_status(key, "PENDING")
+        detail = await self.detail(key)
+        await enqueue(
+            self.repo,
+            "order.created",
+            {
+                "order_id": str(key),
+                "table_id": str(row["table_id"]),
+                "items": quantities(detail.items),
+            },
+        )
+        await self.status_event(row, "PENDING")
+        return detail
+
+    async def guest_detail(self, key: UUID, token: str) -> OrderView:
+        table_id, session_id = await verify_guest(token)
+        row = await self.overview(key)
+        if (
+            row["source"] != "QR"
+            or row["table_id"] != table_id
+            or row["table_session_id"] != session_id
+        ):
+            raise failure(404, "ORDER_NOT_FOUND", "Order not found")
+        return await self.detail(key)
+
+    async def guest_pending(self, key: UUID, token: str) -> Row:
+        table_id, session_id = await verify_guest(token)
+        row = await self.overview(key, True)
+        if (
+            row["source"] != "QR"
+            or row["table_id"] != table_id
+            or row["table_session_id"] != session_id
+        ):
+            raise failure(404, "ORDER_NOT_FOUND", "Order not found")
+        if row["status"] != "AWAITING_APPROVAL":
+            raise failure(409, "INVALID_ORDER_STATUS", "Order already handled")
+        return row
+
+    async def change_guest_item(
+        self, key: UUID, item_id: UUID, quantity: int, token: str
+    ) -> OrderView:
+        await self.guest_pending(key, token)
+        line = await self.repo.one(
+            select(items).where(items.c.id == item_id, items.c.order_id == key)
+        )
+        if line is None:
+            raise failure(404, "ITEM_NOT_FOUND", "Order item not found")
+        if quantity == 0:
+            count = await self.repo.one(
+                select(func.count().label("count")).where(items.c.order_id == key)
+            )
+            if count["count"] <= 1:
+                raise failure(409, "LAST_ITEM", "Cancel the whole request instead")
+            await self.repo.execute(delete(items).where(items.c.id == item_id))
+        else:
+            await self.repo.execute(
+                update(items).where(items.c.id == item_id).values(quantity=quantity)
+            )
+        total = await self.repo.one(
+            select(
+                func.sum(items.c.unit_price * items.c.quantity).label("total")
+            ).where(items.c.order_id == key)
+        )
+        await self.repo.execute(
+            update(orders)
+            .where(orders.c.id == key)
+            .values(subtotal=total["total"], updated_at=func.now())
+        )
+        return await self.detail(key)
+
+    async def cancel_guest(self, key: UUID, token: str) -> OrderView:
+        row = await self.guest_pending(key, token)
+        await self.repo.set_status(key, "CANCELLED")
+        await self.status_event(row, "CANCELLED")
+        return await self.detail(key)
+
     async def add_items(
         self, key: UUID, requested: list[ItemInput], user_id: UUID, role: str
     ) -> ChangeView:
         row = await self.overview(key)
+        if (await self.table(row["table_id"]))["checkout_locked"]:
+            raise failure(409, "TABLE_CHECKOUT", "Table is being settled")
         self.ensure_addable(row["status"])
         rows = await self.snapshot(requested, user_id, role)
         row = await self.overview(key, True)
         self.ensure_addable(row["status"])
+        if (await self.table(row["table_id"], True))["checkout_locked"]:
+            raise failure(409, "TABLE_CHECKOUT", "Table is being settled")
         if await self.repo.pending_changes(key):
             raise failure(409, "ITEM_CHANGE_PENDING", "Another item change is pending")
         change_id = uuid4()
@@ -216,6 +412,10 @@ class OrderService:
                 "order_id": str(detail.id),
                 "old_status": row["status"],
                 "new_status": new_status,
+                "source": detail.source,
+                "table_session_id": str(detail.table_session_id)
+                if detail.table_session_id
+                else None,
                 "total": str(detail.subtotal),
                 "items": [item.model_dump(mode="json") for item in detail.items],
             },
@@ -353,6 +553,11 @@ async def handle_order_event(store: Store, event: Event) -> None:
             await repo.set_status(row["id"], "PAID")
             if not await repo.active_order_exists(table["id"], row["id"]):
                 await repo.occupy_table(table["id"], "free")
+                await repo.execute(
+                    update(tables)
+                    .where(tables.c.id == table["id"])
+                    .values(checkout_locked=False)
+                )
             await service.status_event(row, "PAID")
         return
     if "change_id" in event.payload:

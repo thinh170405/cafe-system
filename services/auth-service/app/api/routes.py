@@ -70,6 +70,11 @@ async def me(user: CurrentUser) -> User:
     return user
 
 
+@router.post("/auth/logout", status_code=204)
+async def logout(user: CurrentUser, auth: AuthDep) -> None:
+    await auth.logout(user)
+
+
 @router.post(
     "/users", response_model=UserView, status_code=201, dependencies=[Depends(admin)]
 )

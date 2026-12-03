@@ -14,8 +14,6 @@ import httpx
 from app.core.access import failure
 from app.core.config import settings
 
-SANDBOX_PAY = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
-SANDBOX_QUERY = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction"
 VIETNAM = timezone(timedelta(hours=7))
 DATE_FORMAT = "%Y%m%d%H%M%S"
 QUERY_RESPONSE_FIELDS = (
@@ -67,14 +65,13 @@ def checkout(payment_id: UUID, amount: Decimal, ip: str) -> str:
         "vnp_OrderInfo": f"Thanh toan cafe {payment_id.hex}",
         "vnp_OrderType": "other",
         "vnp_Locale": "vn",
-        "vnp_BankCode": "VNPAYQR",
         "vnp_ReturnUrl": str(settings.vnpay_return_url),
         "vnp_IpAddr": ip,
         "vnp_CreateDate": now.strftime(DATE_FORMAT),
         "vnp_ExpireDate": (now + timedelta(minutes=15)).strftime(DATE_FORMAT),
     }
     query = urlencode(sorted(params.items()))
-    return f"{SANDBOX_PAY}?{query}&vnp_SecureHash={signature(query)}"
+    return f"{settings.vnpay_pay_url}?{query}&vnp_SecureHash={signature(query)}"
 
 
 def verified_ipn(items: Sequence[tuple[str, str]]) -> dict[str, str] | None:
@@ -116,7 +113,7 @@ async def query_status(
     request["vnp_SecureHash"] = signature("|".join(request.values()))
     try:
         async with httpx.AsyncClient(timeout=8) as client:
-            response = await client.post(SANDBOX_QUERY, json=request)
+            response = await client.post(str(settings.vnpay_query_url), json=request)
             response.raise_for_status()
             raw = response.json()
     except (httpx.HTTPError, ValueError) as exc:

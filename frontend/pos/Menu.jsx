@@ -4,6 +4,7 @@ import { api, money } from '../api';
 import { useData } from '../hooks';
 import { Dialog, Empty, ErrorLine } from '../ui';
 import { ProductPhoto } from './ProductPhoto';
+import { visibleCatalog } from '../demoData';
 
 function searchable(text) {
   return text
@@ -150,7 +151,7 @@ export function Menu({ table, target, user, onOrder, revision }) {
     () => Promise.all([api('/menu/categories'), api('/menu/products')]),
     retry + revision
   );
-  const [cats, products] = catalog.data || [[], []];
+  const [cats, products] = visibleCatalog(...(catalog.data || [[], []]));
   function save(next) {
     setLines(next);
     sessionStorage.setItem(key, JSON.stringify(next));
