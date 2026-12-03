@@ -114,9 +114,6 @@ picture(s, "usecase-diagram.png")
 s = base("Kiến trúc triển khai", "8 FastAPI service · 7 database logic · Gateway · RabbitMQ · Redis")
 picture(s, "kien-truc-microservice.png")
 
-s = base("ERD tổng quan: ranh giới dữ liệu", "Bảy database thực tế, tham chiếu xuyên service bằng UUID logic")
-picture(s, "erd-tong-quan.png")
-
 s = base("ERD toàn hệ thống: 33 bảng", "Một canvas draw.io đầy đủ; 14 FK vật lý nội bộ và chú giải tham chiếu logic xuyên service")
 picture(s, "erd-toan-he-thong.png")
 

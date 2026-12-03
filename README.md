@@ -28,7 +28,7 @@ Phạm vi đã chốt loại quản lý ca làm/chấm công, hoàn tiền và x
 
 ## Kiến trúc
 
-![Sơ đồ các dịch vụ và hạ tầng của Nếp Café](docs/architecture.png)
+![Sơ đồ các dịch vụ và hạ tầng của Nếp Café](docs/kien-truc-microservice.png)
 
 Web React/Vite gọi API qua Traefik. Với các API cần đăng nhập, Traefik dùng ForwardAuth để xác thực JWT. Order gọi Menu qua HTTP để chốt tên và giá món tại thời điểm gọi. Order, Inventory, Payment và Notification trao đổi sự kiện qua RabbitMQ. Notification đẩy cập nhật xuống trình duyệt bằng WebSocket.
 

@@ -14,6 +14,8 @@ Các sơ đồ đối chiếu với mã nguồn và 7 database PostgreSQL đang 
 
 Sơ đồ tổng liên kết tác nhân chính của từng nghiệp vụ. Admin cũng có thể thao tác bán hàng và thanh toán; sơ đồ chi tiết thể hiện các quyền dùng chung.
 
+Theo quy ước UML, tác nhân đứng ngoài ranh giới hệ thống, ca sử dụng nằm trong hình elip. Đường liền biểu thị tác nhân tham gia; mũi tên nét đứt `«include»` biểu thị bước luôn xảy ra trong ca sử dụng gốc.
+
 ## Kiến trúc microservice
 
 [PNG](kien-truc-microservice.png) · [draw.io](kien-truc-microservice.drawio). Có 8 ứng dụng FastAPI: Auth, Menu, Table, Order, Inventory, Payment, Reporting và Notification. Bảy service đầu sở hữu bảy database riêng trong cùng một PostgreSQL instance; Notification dùng Redis. Menu cũng dùng Redis làm cache.
@@ -22,7 +24,7 @@ Sơ đồ tổng liên kết tác nhân chính của từng nghiệp vụ. Admin
 
 [ERD toàn hệ thống trên một trang draw.io](erd-toan-he-thong.drawio) · [PNG xem trước](erd-toan-he-thong.png): đầy đủ 33 bảng, 179 cột của 7 database và 14 FK nội bộ. Quan hệ dùng ký hiệu chân quạ ở phía nhiều và vạch một ở phía bảng cha; các tuyến xa có waypoint riêng để không cắt bảng hoặc chồng nhau. Tham chiếu UUID xuyên database được chú giải riêng vì không có FK vật lý. Có thể chạy `python scripts/verify_full_erd.py` để đối chiếu với PostgreSQL đang chạy.
 
-[File draw.io gồm 8 trang](erd-he-thong.drawio) · [Bản đồ dữ liệu PNG](erd-tong-quan.png). Trang đầu là bản đồ ranh giới dữ liệu; bảy trang sau là ERD từng database, gồm 33 bảng nghiệp vụ và hạ tầng sự kiện. `alembic_version` được lược khỏi hình vì chỉ phục vụ migration.
+Các ERD chi tiết từng database có file draw.io và PNG riêng. `alembic_version` được lược khỏi hình vì chỉ phục vụ migration.
 
 | Database | Bảng | PNG |
 |---|---:|---|

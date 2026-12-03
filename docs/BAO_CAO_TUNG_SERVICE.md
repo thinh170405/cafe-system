@@ -117,4 +117,4 @@ Giới hạn đã biết: Table chưa sở hữu bàn vật lý; luồng thanh t
 
 ## 11. Nguồn kiểm chứng trong repository
 
-`docker-compose.yml`; `gateway/`; `services/*/app/api/`; `services/*/app/models/`; `services/*/alembic/`; `services/payment-service/app/services/payments.py`; `services/payment-service/app/clients/vnpay.py`; `services/payment-service/app/repositories/payments.py`; `docs/erd-he-thong.drawio`; `docs/sequence/`; `tests/e2e/`.
+`docker-compose.yml`; `gateway/`; `services/*/app/api/`; `services/*/app/models/`; `services/*/alembic/`; `services/payment-service/app/services/payments.py`; `services/payment-service/app/clients/vnpay.py`; `services/payment-service/app/repositories/payments.py`; `docs/erd-toan-he-thong.drawio`; `docs/sequence/`; `tests/e2e/`.
